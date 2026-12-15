@@ -1,11 +1,7 @@
-import { IdleDesktop } from './components/idle/IdleDesktop';
+import { BackgroundTaskFunnels } from "./lab/level-5-system/background-task-funnels";
 
-function App() {
-  return (
-    <main className="h-screen w-screen overflow-hidden">
-      <IdleDesktop />
-    </main>
-  );
+export function App() {
+  return <BackgroundTaskFunnels />;
 }
 
 export default App;
