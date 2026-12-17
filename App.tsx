@@ -1,7 +1,7 @@
-import { BackgroundTaskFunnels } from "./lab/level-5-system/background-task-funnels";
+import { InteractionGrid } from "./components/shared/InteractionGrid";
 
 export function App() {
-  return <BackgroundTaskFunnels />;
+  return <InteractionGrid />;
 }
 
 export default App;

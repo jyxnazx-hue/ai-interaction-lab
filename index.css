@@ -1,130 +1,57 @@
-@import "tailwindcss";
-
-:root {
-  font-family: "Roboto Flex", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-optical-sizing: auto;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  /* Core HAI Two-Hue Tokens */
-  --hai-orange-fill: #FAE8DF;
-  --hai-blue-fill: #C9E0FF;
-  --hai-orange-stroke: #F2A878;
-  --hai-blue-stroke: #7FB2FF;
-  --hai-orange-deep: #C9612C;
-  --hai-blue-deep: #2F5FC4;
-  --hai-error-stroke: #BA7517;
-
-  /* Radius Scale */
-  --hai-radius-chip: 8px;
-  --hai-radius-card: 14px;
-  --hai-radius-panel: 20px;
-  --hai-radius-dock: 20px;
-  --hai-radius-pill: 9999px;
-
-  /* 8px Spacing Grid */
-  --hai-space-1: 8px;
-  --hai-space-2: 16px;
-  --hai-space-3: 24px;
-  --hai-space-4: 32px;
-  --hai-space-5: 40px;
-  --hai-space-6: 48px;
-
-  /* Layer Order */
-  --hai-z-content: 0;
-  --hai-z-selection: 1;
-  --hai-z-panel: 2;
-  --hai-z-dock: 3;
-  --hai-z-cursor: 4;
-
-  /* Default Light Surface Scope */
-  --hai-surface-1: #FFFFFF;
-  --hai-surface-2: #F8F8F8;
-  --hai-surface-dock: rgba(255, 255, 255, 0.72);
-  --hai-border-hairline: rgba(0, 0, 0, 0.06);
-  --hai-text-primary: #1A1A1A;
-  --hai-text-muted: rgba(26, 26, 26, 0.56);
-  --hai-selection-stroke-start: #7FB2FF;
-  --hai-selection-stroke-end: #F2A878;
-  --hai-selection-fill: rgba(127, 178, 255, 0.10);
-  --hai-selection-text-bg: rgba(201, 224, 255, 0.85);
-  --hai-selection-text-fg: #1A1A1A;
-}
-
-[data-hai-surface="light"] {
-  --hai-surface-1: #FFFFFF;
-  --hai-surface-2: #F8F8F8;
-  --hai-surface-dock: rgba(255, 255, 255, 0.72);
-  --hai-border-hairline: rgba(0, 0, 0, 0.06);
-  --hai-text-primary: #1A1A1A;
-  --hai-text-muted: rgba(26, 26, 26, 0.56);
-  --hai-selection-stroke-start: #7FB2FF;
-  --hai-selection-stroke-end: #F2A878;
-  --hai-selection-fill: rgba(127, 178, 255, 0.10);
-  --hai-selection-text-bg: rgba(201, 224, 255, 0.85);
-  --hai-selection-text-fg: #1A1A1A;
-  color: var(--hai-text-primary);
-}
-
-[data-hai-surface="dark"] {
-  --hai-surface-1: #14161D;
-  --hai-surface-2: #1D202A;
-  --hai-surface-dock: rgba(20, 22, 29, 0.72);
-  --hai-border-hairline: rgba(255, 255, 255, 0.10);
-  --hai-text-primary: #FFFFFF;
-  --hai-text-muted: rgba(255, 255, 255, 0.60);
-  --hai-selection-stroke-start: #9CC4FF;
-  --hai-selection-stroke-end: #FFB98C;
-  --hai-selection-fill: rgba(156, 196, 255, 0.14);
-  --hai-selection-text-bg: rgba(127, 178, 255, 0.35);
-  --hai-selection-text-fg: #FFFFFF;
-  color: var(--hai-text-primary);
-}
-
-::selection {
-  background: var(--hai-selection-text-bg);
-  color: var(--hai-selection-text-fg);
-}
-
-* {
-  box-sizing: border-box;
-}
-
 html,
 body,
 #root {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  font-family: "Roboto Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
-.hai-glass-surface {
-  background: var(--hai-surface-dock);
-  backdrop-filter: blur(24px) saturate(1.2);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
-  border: 1px solid var(--hai-border-hairline);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+/* Soft thin scrollbar — surface-aware, no extra hue */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hai-scrollbar-thumb) transparent;
 }
 
-.hai-floating-panel {
-  border-radius: var(--hai-radius-panel);
-  background: var(--hai-surface-dock);
-  backdrop-filter: blur(24px) saturate(1.2);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 8px 24px rgba(0, 0, 0, 0.08),
-    0 24px 48px rgba(0, 0, 0, 0.06);
+:root,
+[data-hai-surface="light"] {
+  --hai-scrollbar-thumb: rgba(26, 26, 26, 0.14);
+  --hai-scrollbar-thumb-hover: rgba(26, 26, 26, 0.26);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+[data-hai-surface="dark"] {
+  --hai-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --hai-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 0px; /* never show horizontal scrollbar */
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--hai-scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--hai-scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Reusable scroll container helper */
+.hai-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+.hai-serif {
+  font-family: "Newsreader", Georgia, serif;
+  font-optical-sizing: auto;
 }

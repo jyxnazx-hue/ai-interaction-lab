@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion as framerMotion } from "framer-motion";
 import {
   HAIState,
@@ -23,12 +23,14 @@ export interface HAICursorProps {
   progress?: number;
   /** Real smoothed RMS amplitude 0..1 from useVoice() */
   amp?: number;
-  /** Section 3: if a selection exists, listening shows on selection outline instead */
+  /** Enforces single-indicator rule: ring hides if a selection already owns listening */
   hasSelection?: boolean;
   /** Optional short action label for Level 5 agent cursor inside app previews */
   agentLabel?: string;
   clicking?: boolean;
   visible?: boolean;
+  /** true = absolute inside a relative container (app previews/arenas); false = viewport fixed */
+  scoped?: boolean;
   simulated?: boolean;
 }
 
@@ -44,14 +46,31 @@ export const HAICursor: React.FC<HAICursorProps> = ({
   agentLabel,
   clicking = false,
   visible = true,
+  scoped = false,
   simulated = false,
 }) => {
+  const prevPosRef = useRef({ x, y });
+  const [tailAngleDeg, setTailAngleDeg] = useState(0);
+  const [tailLengthPx, setTailLengthPx] = useState(24);
+
+  // Track velocity angle for realistic comet tail orientation while dragging
+  useEffect(() => {
+    const dx = x - prevPosRef.current.x;
+    const dy = y - prevPosRef.current.y;
+    const speed = Math.hypot(dx, dy);
+    if (speed > 0.6) {
+      setTailAngleDeg(Math.atan2(dy, dx) * (180 / Math.PI));
+      setTailLengthPx(Math.min(24, Math.max(14, speed * 1.4)));
+      prevPosRef.current = { x, y };
+    }
+  }, [x, y]);
+
   if (!visible) return null;
 
   const showSpeakingRing = mode === "speaking" && !hasSelection;
-  const speakingRadius = 12 + amp * 16;
+  const speakingRadius = 11 + Math.max(0, Math.min(1, amp)) * 18;
 
-  // Agent cursor in Level 5 uses the same 10px dot with haiGradient fill
+  // Same 10px dot grammar across every level
   const dotFill =
     mode === "agent"
       ? haiGradient(progress, "deep", surface)
@@ -62,6 +81,8 @@ export const HAICursor: React.FC<HAICursorProps> = ({
   const dotStroke =
     mode === "agent"
       ? haiGradient(progress, "stroke", surface)
+      : mode === "dragging"
+      ? colors.orange.deep
       : colors.blue.stroke;
 
   const ringCircumference = 2 * Math.PI * 11;
@@ -71,23 +92,34 @@ export const HAICursor: React.FC<HAICursorProps> = ({
       data-hai-state={state}
       data-hai-sim={simulated ? "true" : undefined}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 select-none"
+      className={`pointer-events-none left-0 top-0 select-none ${
+        scoped ? "absolute" : "fixed"
+      }`}
       style={{ zIndex: layers.cursor }}
       animate={{ x, y }}
-      transition={mode === "agent" ? motion.snap : { duration: 0.04 }}
+      transition={mode === "agent" ? motion.snap : { type: "tween", duration: 0 }}
     >
-      <div className="relative -translate-x-1/2 -translate-y-1/2">
-        {/* Dragging: 24px comet tail, orange head fading to transparent */}
+      <div className="relative h-0 w-0">
+        {/* Dragging: 24px velocity-oriented comet tail (orange head -> transparent) */}
         {mode === "dragging" && (
           <div
-            className="absolute right-1.25 top-1/2 -translate-y-1/2"
+            className="absolute left-0 top-0"
             style={{
-              width: "24px",
-              height: "6px",
-              borderRadius: radius.pill,
-              background: `linear-gradient(90deg, transparent 0%, ${colors.orange.stroke} 100%)`,
+              transform: `rotate(${tailAngleDeg}deg)`,
+              transformOrigin: "0 0",
             }}
-          />
+          >
+            <div
+              className="absolute -translate-y-1/2"
+              style={{
+                left: `-${tailLengthPx}px`,
+                width: `${tailLengthPx}px`,
+                height: "6px",
+                borderRadius: radius.pill,
+                background: `linear-gradient(90deg, transparent 0%, ${colors.orange.stroke} 100%)`,
+              }}
+            />
+          </div>
         )}
 
         {/* Holding: radial progress ring 0 -> 1 */}
@@ -96,7 +128,7 @@ export const HAICursor: React.FC<HAICursorProps> = ({
             width="28"
             height="28"
             viewBox="0 0 28 28"
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90"
+            className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 -rotate-90"
           >
             <circle
               cx="14"
@@ -115,16 +147,18 @@ export const HAICursor: React.FC<HAICursorProps> = ({
               stroke={haiGradient(progress, "stroke", surface)}
               strokeWidth="2.2"
               strokeDasharray={ringCircumference}
-              strokeDashoffset={ringCircumference * (1 - Math.max(0, Math.min(1, progress)))}
+              strokeDashoffset={
+                ringCircumference * (1 - Math.max(0, Math.min(1, progress)))
+              }
               strokeLinecap="round"
             />
           </svg>
         )}
 
-        {/* Speaking: mic-reactive ring (only when no selection exists) */}
+        {/* Speaking: mic-reactive ring (hidden when a selection already exists) */}
         {showSpeakingRing && (
           <div
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-75"
+            className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[width,height] duration-75"
             style={{
               width: `${speakingRadius * 2}px`,
               height: `${speakingRadius * 2}px`,
@@ -134,27 +168,28 @@ export const HAICursor: React.FC<HAICursorProps> = ({
           />
         )}
 
-        {/* Agent ambient pulse inside app windows */}
+        {/* Level 5 Agent ambient pulse */}
         {mode === "agent" && (
           <framerMotion.div
             animate={{
-              scale: clicking ? [1, 1.8, 1] : [1, 1.35, 1],
-              opacity: clicking ? [0.6, 0.15, 0.35] : [0.22, 0.4, 0.22],
+              scale: clicking ? [1, 1.85, 1] : [1, 1.35, 1],
+              opacity: clicking ? [0.6, 0.12, 0.35] : [0.22, 0.42, 0.22],
             }}
             transition={{
               duration: 0.65,
               repeat: clicking ? 0 : Infinity,
               ease: "easeInOut",
             }}
-            className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            className="absolute left-0 top-0 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{
               backgroundColor: haiGradient(progress, "fill", surface),
             }}
           />
         )}
 
-        {/* Core 10px HAI Dot */}
+        {/* Core 10px Solid Dot */}
         <div
+          className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2"
           style={{
             width: "10px",
             height: "10px",
@@ -168,7 +203,7 @@ export const HAICursor: React.FC<HAICursorProps> = ({
         {/* Level 5 Agent Action Tag */}
         {mode === "agent" && agentLabel && (
           <div
-            className="absolute left-3.5 top-2 inline-flex items-center whitespace-nowrap font-medium"
+            className="absolute left-3 top-2.5 inline-flex items-center whitespace-nowrap font-medium"
             style={{
               borderRadius: radius.chip,
               padding: `2px ${space[1]}`,
