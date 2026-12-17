@@ -128,3 +128,57 @@ body,
     transition-duration: 0.01ms !important;
   }
 }
+
+@keyframes haiElectricShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes haiSpinGradient {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes haiAtmosphericDrift {
+  0% {
+    transform: translateX(-60%) translateY(-10%);
+  }
+  50% {
+    transform: translateX(40%) translateY(10%);
+  }
+  100% {
+    transform: translateX(120%) translateY(-10%);
+  }
+}
+
+.hai-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hai-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hai-os-desktop,
+.hai-os-desktop * {
+  cursor: none !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hai-os-desktop,
+  .hai-os-desktop * {
+    cursor: auto !important;
+  }
+}

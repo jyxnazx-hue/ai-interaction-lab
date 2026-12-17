@@ -31,6 +31,8 @@ export interface ShapeSelectionProps {
   amp?: number;
   /** Hover-before-selecting preview (40% opacity, no fill) */
   hoverPreview?: boolean;
+  /** Optional explicit stroke accent color (e.g. colors.blue.stroke) */
+  accentColor?: string;
   onRetry?: () => void;
 }
 
@@ -113,6 +115,7 @@ export const ShapeSelection: React.FC<ShapeSelectionProps> = ({
   progress = 0,
   amp = 0,
   hoverPreview = false,
+  accentColor,
   onRetry,
 }) => {
   const filterId = useId().replace(/:/g, "");
@@ -136,12 +139,18 @@ export const ShapeSelection: React.FC<ShapeSelectionProps> = ({
   const strokeColor =
     state === "error"
       ? colors.error.stroke
+      : accentColor
+      ? accentColor
       : state === "output"
       ? haiGradient(1, "deep", surface)
       : haiGradient(gradientPos, "stroke", surface);
 
   const strokeWidth =
-    state === "listening" ? 2 + Math.min(0.5, amp * 0.5) : 1.5;
+    accentColor
+      ? 1.5
+      : state === "listening"
+      ? 2 + Math.min(0.5, amp * 0.5)
+      : 1.5;
 
   const turbulenceScale =
     state === "error" ? 0 : state === "generating" ? 0.5 : 3;
