@@ -1,7 +1,7 @@
-import { InteractionGrid } from "./components/shared/InteractionGrid";
+import { SelectionLab } from "./components/shared/SelectionLab";
 
 export function App() {
-  return <InteractionGrid />;
+  return <SelectionLab />;
 }
 
 export default App;
