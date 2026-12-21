@@ -26,9 +26,12 @@ export function useAIPointer() {
 
 export interface AIPointerProviderProps {
   children: React.ReactNode;
-  /** "dark" = solid black (matches reference); "light" = white fill with dark border */
+  /** "dark" = solid black (matches reference); "light" = white fill with dark outline */
   variant?: AIPointerVariant;
 }
+
+const TEXT_TARGET_SELECTOR =
+  '.hai-text-block, [data-hai-cursor="text"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"]';
 
 export const AIPointerProvider: React.FC<AIPointerProviderProps> = ({
   children,
@@ -36,7 +39,11 @@ export const AIPointerProvider: React.FC<AIPointerProviderProps> = ({
 }) => {
   const [imageCount, setImageCount] = useState(0);
   const [textCount, setTextCount] = useState(0);
+  const [domOverText, setDomOverText] = useState(false);
+  const [lockedDragMode, setLockedDragMode] = useState<"text" | null>(null);
   const [isPressed, setIsPressed] = useState(false);
+
+  const domOverTextRef = useRef(false);
 
   const setHoveredImage = useCallback((active: boolean) => {
     setImageCount((c) => Math.max(0, c + (active ? 1 : -1)));
@@ -46,23 +53,50 @@ export const AIPointerProvider: React.FC<AIPointerProviderProps> = ({
     setTextCount((c) => Math.max(0, c + (active ? 1 : -1)));
   }, []);
 
-  const mode: AIPointerMode = isPressed
+  const isText = lockedDragMode === "text" || textCount > 0 || domOverText;
+  const mode: AIPointerMode = isText
+    ? "text"
+    : isPressed
     ? "active"
     : imageCount > 0
     ? "image"
-    : textCount > 0
-    ? "text"
     : "default";
 
   useEffect(() => {
     document.documentElement.classList.add("hai-hide-native-cursor");
 
-    const onDown = () => setIsPressed(true);
-    const onUp = () => setIsPressed(false);
+    const checkTextTarget = (target: EventTarget | null) => {
+      const el = target instanceof HTMLElement ? target : null;
+      return Boolean(el?.closest(TEXT_TARGET_SELECTOR));
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const overText = checkTextTarget(e.target);
+      if (domOverTextRef.current !== overText) {
+        domOverTextRef.current = overText;
+        setDomOverText(overText);
+      }
+    };
+
+    const onDown = (e: PointerEvent) => {
+      setIsPressed(true);
+      if (checkTextTarget(e.target)) {
+        setLockedDragMode("text");
+      }
+    };
+
+    const onUp = () => {
+      setIsPressed(false);
+      setLockedDragMode(null);
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("blur", onUp);
+
     return () => {
+      window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("blur", onUp);
@@ -74,20 +108,21 @@ export const AIPointerProvider: React.FC<AIPointerProviderProps> = ({
     <AIPointerContext.Provider value={{ setHoveredImage, setHoveredText }}>
       <div className="relative min-h-screen w-full" style={{ cursor: "none" }}>
         {children}
-        <AIPointerLayer mode={mode} variant={variant} />
+        <AIPointerLayer mode={mode} isPressed={isPressed} variant={variant} />
       </div>
     </AIPointerContext.Provider>
   );
 };
 
-// Rounded compact dart matching image_d47d3d.png (0.82 width/height ratio, concave bottom sweep)
+// Solid rounded dart silhouette matching your reference
 const POINTER_PATH =
   "M 3.09 3.60 Q 3.0 1.2 4.87 2.70 L 18.48 13.62 Q 20.2 15.0 18.00 15.00 L 14.50 15.00 Q 10.5 15.0 7.93 18.07 L 5.41 21.08 Q 3.8 23.0 3.71 20.50 Z";
 
 const AIPointerLayer: React.FC<{
   mode: AIPointerMode;
+  isPressed: boolean;
   variant: AIPointerVariant;
-}> = ({ mode, variant }) => {
+}> = ({ mode, isPressed, variant }) => {
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const visibleRef = useRef(false);
   const [visible, setVisible] = useState(false);
@@ -131,7 +166,9 @@ const AIPointerLayer: React.FC<{
   }, []);
 
   const isLight = variant === "light";
-  const isActive = mode === "active";
+  const isText = mode === "text";
+  const ink = isLight ? "#FFFFFF" : "#0A0A0A";
+  const outline = isLight ? "#0A0A0A" : "none";
 
   return (
     <div
@@ -146,6 +183,7 @@ const AIPointerLayer: React.FC<{
         transform: "translate3d(-120px, -120px, 0)",
       }}
     >
+      {/* Rounded Arrow Dart (tip anchored at 0,0) */}
       <svg
         width="24"
         height="24"
@@ -155,18 +193,64 @@ const AIPointerLayer: React.FC<{
           position: "absolute",
           left: "-3.5px",
           top: "-2.2px",
-          transform: isActive ? "scale(0.92)" : "scale(1)",
+          opacity: isText ? 0 : 1,
+          transform: isText
+            ? "scaleX(0.28) scaleY(0.92) rotate(-14deg)"
+            : isPressed
+            ? "scale(0.92)"
+            : "scale(1)",
           transformOrigin: "3.5px 2.2px",
           filter: "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.14))",
-          transition: "transform 120ms cubic-bezier(0.22, 1, 0.36, 1)",
+          transition:
+            "opacity 120ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         <path
           d={POINTER_PATH}
-          fill={isLight ? "#FFFFFF" : "#0A0A0A"}
-          stroke={isLight ? "#0A0A0A" : "none"}
+          fill={ink}
+          stroke={outline}
           strokeWidth={isLight ? 1.3 : 0}
           strokeLinejoin="round"
+        />
+      </svg>
+
+      {/* Matching Rounded I-Beam Text Cursor (centered precisely at 0,0) */}
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        style={{
+          position: "absolute",
+          left: "-12px",
+          top: "-12px",
+          opacity: isText ? 1 : 0,
+          transform: isText
+            ? isPressed
+              ? "scale(0.95, 0.92)"
+              : "scale(1, 1)"
+            : "scale(1.45, 0.62)",
+          transformOrigin: "12px 12px",
+          filter: isLight
+            ? "drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2))"
+            : "drop-shadow(0 0 1px rgba(255, 255, 255, 0.95))",
+          transition:
+            "opacity 120ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      >
+        {isLight && (
+          <path
+            d="M 12 4.9 L 12 19.1 M 8 3.8 Q 12 5.5 16 3.8 M 8 20.2 Q 12 18.5 16 20.2"
+            stroke="#0A0A0A"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+        )}
+        <path
+          d="M 12 4.9 L 12 19.1 M 8 3.8 Q 12 5.5 16 3.8 M 8 20.2 Q 12 18.5 16 20.2"
+          stroke={ink}
+          strokeWidth="1.95"
+          strokeLinecap="round"
         />
       </svg>
     </div>

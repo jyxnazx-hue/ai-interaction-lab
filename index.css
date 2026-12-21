@@ -56,88 +56,22 @@ html.hai-hide-native-cursor *::after {
   }
 }
 
-/* Keep native highlight hidden inside our custom SVG + adaptive ink block */
-.hai-text-block ::selection,
-.hai-text-block::selection {
-  background-color: transparent;
-  color: inherit;
+/* Real selectable text stays 100% visible — never use color: transparent */
+/* Guarantee zero native blue selection box anywhere inside .hai-text-block */
+html body .hai-text-block::selection,
+html body .hai-text-block *::selection,
+.hai-text-block::selection,
+.hai-text-block *::selection {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #0F2D66 !important;
+  -webkit-text-fill-color: #0F2D66 !important;
 }
 
-.hai-text-block[data-has-drag="true"] ::selection,
-.hai-text-block[data-has-drag="true"]::selection {
-  background-color: transparent;
-  color: transparent;
-}
-
-/* Adaptive blue ink matched to the highlight gradient density underneath */
-.hai-adaptive-ink {
-  background-image: linear-gradient(
-    102deg,
-    #2D5396 0%,
-    #14336B 44%,
-    #244B8E 72%,
-    #102854 100%
-  );
-  background-size: 190% 100%;
-  background-position: var(--hai-ink-pos, 50%) 50%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  transition: opacity 180ms ease;
-}
-
-/* Inline pre-mapped phrase — zero box, zero border, constant font weight */
-.hai-phrase-wrap {
-  position: relative;
-  display: inline;
-}
-
-.hai-phrase {
-  position: relative;
-  z-index: 1;
-  display: inline;
-  transition: color 200ms ease;
-}
-
-.hai-phrase[data-hovered="true"]:not([data-selected="true"]) {
-  color: #254F98;
-}
-
-/* Gentle hover cue before clicking a phrase */
-.hai-phrase[data-hovered="true"]:not([data-selected="true"])::before {
-  content: "";
-  position: absolute;
-  inset: -2px -6px;
-  z-index: -1;
-  border-radius: 9999px;
-  background: linear-gradient(
-    108deg,
-    rgba(230, 240, 254, 0.42) 0%,
-    rgba(202, 220, 249, 0.56) 52%,
-    rgba(220, 234, 253, 0.36) 100%
-  );
-  filter: blur(4px);
-  pointer-events: none;
-}
-
-.hai-phrase[data-selected="true"] {
-  background-image: linear-gradient(
-    102deg,
-    #2D5396 0%,
-    #14336B 44%,
-    #244B8E 72%,
-    #102854 100%
-  );
-  background-size: 190% 100%;
-  background-position: var(--hai-ink-pos, 50%) 50%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-/* Uses flow-root so paragraph margins match identically inside clip-path overlays */
-.hai-text-flow {
-  display: flow-root;
+/* Optional: Firefox */
+html body .hai-text-block::-moz-selection,
+html body .hai-text-block *::-moz-selection {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #0F2D66 !important;
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AIPointerProvider } from "./AIPointer";
 import { ImageSelection } from "./ImageSelection";
-import { SelectableTextBlock, SemanticPhrase } from "./TextSelection";
+import { SelectableTextBlock } from "./TextSelection";
 
 const PLATES = [
   { id: "astrolabe", label: "Astrolabe", src: "/idle-state/astrolabe-figure.png" },
@@ -12,21 +12,15 @@ const PLATES = [
 export const SelectionLab: React.FC = () => {
   const [plateId, setPlateId] = useState<(typeof PLATES)[number]["id"]>("astrolabe");
   const [imageSelected, setImageSelected] = useState(false);
-  const [selectedPhrases, setSelectedPhrases] = useState<string[]>(["p1"]);
+  const [selectedText, setSelectedText] = useState("");
 
   const activePlate = PLATES.find((p) => p.id === plateId) ?? PLATES[0];
-
-  const togglePhrase = (id: string) => {
-    setSelectedPhrases((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setImageSelected(false);
-        setSelectedPhrases([]);
+        setSelectedText("");
         window.getSelection()?.removeAllRanges();
       }
     };
@@ -34,7 +28,7 @@ export const SelectionLab: React.FC = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const hasSelection = imageSelected || selectedPhrases.length > 0;
+  const hasSelection = imageSelected || selectedText.trim().length > 0;
 
   return (
     <AIPointerProvider>
@@ -43,23 +37,22 @@ export const SelectionLab: React.FC = () => {
         style={{ backgroundColor: "var(--hai-bg)" }}
       >
         <div className="relative grid w-full max-w-5xl grid-cols-1 items-center gap-12 md:grid-cols-[1.05fr_0.95fr]">
-          {/* Quiet Clear button — shown only when active */}
           {hasSelection && (
             <button
               type="button"
               onClick={() => {
                 setImageSelected(false);
-                setSelectedPhrases([]);
+                setSelectedText("");
                 window.getSelection()?.removeAllRanges();
               }}
-              className="fixed right-6 top-5 z-50 px-2 py-1 text-[12px] transition-opacity hover:opacity-100"
+              className="fixed right-6 top-5 z-50 select-none px-2 py-1 text-[12px] transition-opacity hover:opacity-100"
               style={{ color: "var(--hai-muted)", opacity: 0.72 }}
             >
               Clear
             </button>
           )}
 
-          {/* LEFT: Image stays softly glowing after click, even on mouse leave */}
+          {/* LEFT: Whole-image selection */}
           <div className="flex flex-col items-center gap-4">
             <ImageSelection
               selected={imageSelected}
@@ -77,8 +70,7 @@ export const SelectionLab: React.FC = () => {
               </div>
             </ImageSelection>
 
-            {/* Minimal plate switcher */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 select-none">
               {PLATES.map((plate) => {
                 const active = plate.id === plateId;
                 return (
@@ -89,7 +81,7 @@ export const SelectionLab: React.FC = () => {
                       setPlateId(plate.id);
                       setImageSelected(false);
                     }}
-                    className="text-[12px] transition-colors"
+                    className="select-none text-[12px] transition-colors"
                     style={{
                       color: active ? "#2B5CAD" : "rgba(31, 36, 45, 0.42)",
                       fontWeight: active ? 500 : 400,
@@ -102,27 +94,16 @@ export const SelectionLab: React.FC = () => {
             </div>
           </div>
 
-          {/* RIGHT: Crisp prose — selecting text won't clear the image selection */}
-          <SelectableTextBlock className="hai-serif text-[20px] leading-[1.78] text-[#222731]">
+          {/* RIGHT: Clean selectable prose (nothing pre-selected on load) */}
+          <SelectableTextBlock
+            onSelectionText={setSelectedText}
+            className="hai-serif text-[20px] leading-[1.78] text-[#222731]"
+          >
             <p className="mb-5">
-              In medieval astronomical observation, velocity was rarely described as an abstract number alone. Scholars measured motion across{" "}
-              <SemanticPhrase
-                selected={selectedPhrases.includes("p1")}
-                onToggle={() => togglePhrase("p1")}
-              >
-                progressively narrower time intervals
-              </SemanticPhrase>
-              , watching how a sweeping secant chord converges cleanly onto the tangent line at the apogee.
+              In medieval astronomical observation, velocity was rarely described as an abstract number alone. Scholars measured motion across progressively narrower time intervals, watching how a sweeping secant chord converges cleanly onto the tangent line at the apogee.
             </p>
             <p>
-              Point at an instrument plate or trace across{" "}
-              <SemanticPhrase
-                selected={selectedPhrases.includes("p2")}
-                onToggle={() => togglePhrase("p2")}
-              >
-                any phrase in this passage
-              </SemanticPhrase>{" "}
-              to test the soft gradient ink without boxes or borders.
+              Drag across any words or lines in this passage to test the soft blue gradient highlight moving behind the text.
             </p>
           </SelectableTextBlock>
         </div>
