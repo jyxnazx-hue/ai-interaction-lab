@@ -45,23 +45,59 @@ html body .hai-text-block *::-moz-selection {
 }
 
 /* Voice composer breathing halo when actively listening (especially with context) */
-@keyframes haiListeningPulse {
-  0%, 100% {
-    box-shadow:
-      0 0 0 1px rgba(202, 220, 249, 0.72),
-      0 8px 28px -8px rgba(15, 45, 102, 0.14),
-      0 0 24px -4px rgba(202, 220, 249, 0.65);
+@keyframes haiFrameGradient {
+  0% {
+    background-position: 0% 50%;
   }
   50% {
-    box-shadow:
-      0 0 0 1.5px rgba(15, 45, 102, 0.22),
-      0 10px 34px -8px rgba(15, 45, 102, 0.18),
-      0 0 38px 2px rgba(202, 220, 249, 0.9);
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
   }
 }
 
-.hai-composer-listening {
-  animation: haiListeningPulse 2.4s ease-in-out infinite;
+.hai-listening-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 36px;
+  background-color: #f6f7f9;
+  border: 1px solid rgba(15, 45, 102, 0.06);
+  box-shadow: 0 10px 30px -14px rgba(15, 45, 102, 0.08);
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+
+.hai-listening-frame[data-listening="true"] {
+  border-color: rgba(138, 180, 245, 0.45);
+  box-shadow:
+    0 12px 36px -12px rgba(15, 45, 102, 0.14),
+    0 0 28px -6px rgba(202, 220, 249, 0.72);
+}
+
+/* Smooth bluish gradient drifting strictly INSIDE the listening frame */
+.hai-listening-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 36px;
+  background-color: #ffffff;
+  border: 1px solid rgba(15, 45, 102, 0.06);
+  box-shadow:
+    0 12px 32px -12px rgba(15, 45, 102, 0.12),
+    0 4px 12px -4px rgba(15, 45, 102, 0.06);
+  transition: box-shadow 300ms ease, border-color 300ms ease, background-color 300ms ease;
+}
+
+.hai-listening-frame[data-listening="true"] {
+  border-color: rgba(138, 180, 245, 0.42);
+  box-shadow:
+    0 16px 38px -12px rgba(15, 45, 102, 0.15),
+    0 6px 16px -6px rgba(15, 45, 102, 0.08),
+    0 0 26px -6px rgba(202, 220, 249, 0.72);
+}
+
+.hai-listening-frame[data-paused="true"] .hai-listening-frame-glow {
+  opacity: 0.42;
+  animation-play-state: paused;
 }
 
 @keyframes haiLineFadeIn {
@@ -77,19 +113,4 @@ html body .hai-text-block *::-moz-selection {
 
 .hai-transcript-line {
   animation: haiLineFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes haiContextOrbit {
-  0%, 100% {
-    opacity: 0.65;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.03);
-  }
-}
-
-.hai-context-listening {
-  animation: haiContextOrbit 1.9s ease-in-out infinite;
 }
