@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AIPointerProvider } from "./AIPointer";
 import { ImageSelection } from "./ImageSelection";
 import { SelectableTextBlock, SemanticPhrase } from "./TextSelection";
@@ -22,6 +22,18 @@ export const SelectionLab: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setImageSelected(false);
+        setSelectedPhrases([]);
+        window.getSelection()?.removeAllRanges();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const hasSelection = imageSelected || selectedPhrases.length > 0;
 
   return (
@@ -30,18 +42,12 @@ export const SelectionLab: React.FC = () => {
         className="flex min-h-screen w-full items-center justify-center px-6 py-12 md:px-12"
         style={{ backgroundColor: "var(--hai-bg)" }}
       >
-        <div
-          className="relative grid w-full max-w-5xl grid-cols-1 items-center gap-12 md:grid-cols-[1.05fr_0.95fr]"
-          onClick={() => {
-            setImageSelected(false);
-          }}
-        >
+        <div className="relative grid w-full max-w-5xl grid-cols-1 items-center gap-12 md:grid-cols-[1.05fr_0.95fr]">
           {/* Quiet Clear button — shown only when active */}
           {hasSelection && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
+              onClick={() => {
                 setImageSelected(false);
                 setSelectedPhrases([]);
                 window.getSelection()?.removeAllRanges();
@@ -53,7 +59,7 @@ export const SelectionLab: React.FC = () => {
             </button>
           )}
 
-          {/* LEFT: Real repo image with tight 2px gradient frame & hover sheen */}
+          {/* LEFT: Image stays softly glowing after click, even on mouse leave */}
           <div className="flex flex-col items-center gap-4">
             <ImageSelection
               selected={imageSelected}
@@ -72,7 +78,7 @@ export const SelectionLab: React.FC = () => {
             </ImageSelection>
 
             {/* Minimal plate switcher */}
-            <div className="flex items-center gap-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-4">
               {PLATES.map((plate) => {
                 const active = plate.id === plateId;
                 return (
@@ -96,7 +102,7 @@ export const SelectionLab: React.FC = () => {
             </div>
           </div>
 
-          {/* RIGHT: Crisp prose — gradient-colored text itself on click or drag */}
+          {/* RIGHT: Crisp prose — selecting text won't clear the image selection */}
           <SelectableTextBlock className="hai-serif text-[20px] leading-[1.78] text-[#222731]">
             <p className="mb-5">
               In medieval astronomical observation, velocity was rarely described as an abstract number alone. Scholars measured motion across{" "}

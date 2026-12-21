@@ -1,4 +1,4 @@
-/* Applied to <html> dynamically once a real mouse/pen moves */
+/* Plain cursor: none (no empty SVG data URL) */
 html.hai-hide-native-cursor,
 html.hai-hide-native-cursor *,
 html.hai-hide-native-cursor *::before,
@@ -6,7 +6,7 @@ html.hai-hide-native-cursor *::after {
   cursor: none !important;
 }
 
-@keyframes haiImageAura {
+@keyframes haiImageAuraOuter {
   0%, 100% {
     background-position: 0% 50%;
   }
@@ -15,20 +15,129 @@ html.hai-hide-native-cursor *::after {
   }
 }
 
-.hai-image-aura {
+@keyframes haiImageAuraMid {
+  0%, 100% {
+    background-position: 100% 35%;
+  }
+  50% {
+    background-position: 0% 65%;
+  }
+}
+
+/* Balanced light #CADCF9 tones so every edge glows softly instead of fading on one side */
+.hai-image-aura-outer {
   background-image: linear-gradient(
-    125deg,
+    130deg,
     #CADCF9 0%,
-    #9DBEF2 36%,
-    #E8F1FE 68%,
-    #8EB4F0 100%
+    #B8D2F8 35%,
+    #DCE8FD 65%,
+    #B4CFF8 100%
   );
-  background-size: 220% 220%;
-  animation: haiImageAura 5.5s ease-in-out infinite;
+  background-size: 200% 200%;
+  animation: haiImageAuraOuter 7.5s ease-in-out infinite;
+}
+
+.hai-image-aura-mid {
+  background-image: linear-gradient(
+    115deg,
+    #CADCF9 0%,
+    #9FC1F5 40%,
+    #BAD4FA 70%,
+    #93B7F2 100%
+  );
+  background-size: 200% 200%;
+  animation: haiImageAuraMid 5.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hai-image-aura {
+  .hai-image-aura-outer,
+  .hai-image-aura-mid {
     animation: none;
   }
+}
+
+/* Keep native highlight hidden inside our custom SVG + adaptive ink block */
+.hai-text-block ::selection,
+.hai-text-block::selection {
+  background-color: transparent;
+  color: inherit;
+}
+
+.hai-text-block[data-has-drag="true"] ::selection,
+.hai-text-block[data-has-drag="true"]::selection {
+  background-color: transparent;
+  color: transparent;
+}
+
+/* Adaptive blue ink matched to the highlight gradient density underneath */
+.hai-adaptive-ink {
+  background-image: linear-gradient(
+    102deg,
+    #2D5396 0%,
+    #14336B 44%,
+    #244B8E 72%,
+    #102854 100%
+  );
+  background-size: 190% 100%;
+  background-position: var(--hai-ink-pos, 50%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  transition: opacity 180ms ease;
+}
+
+/* Inline pre-mapped phrase — zero box, zero border, constant font weight */
+.hai-phrase-wrap {
+  position: relative;
+  display: inline;
+}
+
+.hai-phrase {
+  position: relative;
+  z-index: 1;
+  display: inline;
+  transition: color 200ms ease;
+}
+
+.hai-phrase[data-hovered="true"]:not([data-selected="true"]) {
+  color: #254F98;
+}
+
+/* Gentle hover cue before clicking a phrase */
+.hai-phrase[data-hovered="true"]:not([data-selected="true"])::before {
+  content: "";
+  position: absolute;
+  inset: -2px -6px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: linear-gradient(
+    108deg,
+    rgba(230, 240, 254, 0.42) 0%,
+    rgba(202, 220, 249, 0.56) 52%,
+    rgba(220, 234, 253, 0.36) 100%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.hai-phrase[data-selected="true"] {
+  background-image: linear-gradient(
+    102deg,
+    #2D5396 0%,
+    #14336B 44%,
+    #244B8E 72%,
+    #102854 100%
+  );
+  background-size: 190% 100%;
+  background-position: var(--hai-ink-pos, 50%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Uses flow-root so paragraph margins match identically inside clip-path overlays */
+.hai-text-flow {
+  display: flow-root;
 }
