@@ -1,7 +1,5 @@
-import { SelectionLab } from "./components/shared/SelectionLab";
+import GeneratingLab from "./components/shared/GeneratingLab";
 
-export function App() {
-  return <SelectionLab />;
+export default function App() {
+  return <GeneratingLab />;
 }
-
-export default App;
