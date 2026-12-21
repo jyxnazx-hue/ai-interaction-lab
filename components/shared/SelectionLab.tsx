@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { AIPointerProvider } from "./AIPointer";
 import { ImageSelection } from "./ImageSelection";
 import { SelectableTextBlock } from "./TextSelection";
+import { VoiceInput } from "./VoiceInput";
 
 const PLATES = [
   { id: "astrolabe", label: "Astrolabe", src: "/idle-state/astrolabe-figure.png" },
@@ -107,6 +108,21 @@ export const SelectionLab: React.FC = () => {
             </p>
           </SelectableTextBlock>
         </div>
+
+        <div className="mt-10 w-full max-w-2xl mx-auto">
+        <VoiceInput
+    selectedImage={
+      imageSelected
+        ? { label: activePlate.label, src: activePlate.src }
+        : null
+    }
+    selectedText={selectedText}
+    onSend={(payload) => {
+      console.log("AI input sent:", payload);
+    }}
+  />
+</div>
+
       </main>
     </AIPointerProvider>
   );
