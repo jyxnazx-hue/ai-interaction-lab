@@ -44,7 +44,6 @@ function seededUnit(seed: number): number {
   return (s - Math.floor(s)) * 2 - 1;
 }
 
-/** Collects line rects strictly from text nodes so cross-paragraph drags stay tight */
 function getSelectedTextLineBoxes(range: Range, container: HTMLElement): LineBox[] {
   const box = container.getBoundingClientRect();
   const raw: LineBox[] = [];
@@ -164,9 +163,6 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/* ------------------------------------------------------------------ */
-/* Optional inline clickable phrase (kept exported for reuse)         */
-/* ------------------------------------------------------------------ */
 export interface SemanticPhraseProps {
   selected?: boolean;
   onToggle?: () => void;
@@ -235,9 +231,6 @@ export const SemanticPhrase: React.FC<SemanticPhraseProps> = ({
   );
 };
 
-/* ------------------------------------------------------------------ */
-/* Selectable prose block — highlight strictly BEHIND real live text  */
-/* ------------------------------------------------------------------ */
 export interface SelectableTextBlockProps {
   className?: string;
   style?: React.CSSProperties;
@@ -406,7 +399,6 @@ export const SelectableTextBlock: React.FC<SelectableTextBlockProps> = ({
 
   const hasAnyHighlight = dragRects.length > 0 || phraseRects.length > 0;
 
-  // Continuous cursor-direction drift + momentum skew (does NOT restart while dragging)
   useEffect(() => {
     if (!hasAnyHighlight || reducedMotion) return;
 
@@ -521,7 +513,22 @@ export const SelectableTextBlock: React.FC<SelectableTextBlockProps> = ({
         }}
         onPointerMove={handlePointerMove}
       >
-        {/* Highlight layer — strictly BEHIND prose */}
+        <style>{`
+          .hai-text-block::selection,
+          .hai-text-block *::selection {
+            background: rgba(0, 0, 0, 0) !important;
+            background-color: rgba(0, 0, 0, 0) !important;
+            color: #0F2D66 !important;
+            -webkit-text-fill-color: #0F2D66 !important;
+          }
+          .hai-text-block::-moz-selection,
+          .hai-text-block *::-moz-selection {
+            background: rgba(0, 0, 0, 0) !important;
+            background-color: rgba(0, 0, 0, 0) !important;
+            color: #0F2D66 !important;
+          }
+        `}</style>
+
         {hasAnyHighlight && (
           <svg
             aria-hidden="true"
@@ -628,7 +635,6 @@ export const SelectableTextBlock: React.FC<SelectableTextBlockProps> = ({
           </svg>
         )}
 
-        {/* Real selectable DOM prose — strictly IN FRONT of highlight */}
         <div
           ref={textRef}
           style={{

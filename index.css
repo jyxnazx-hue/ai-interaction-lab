@@ -1,4 +1,4 @@
-/* Plain cursor: none (no empty SVG data URL) */
+/* Hide default OS arrow / I-beam across the app viewport */
 html.hai-hide-native-cursor,
 html.hai-hide-native-cursor *,
 html.hai-hide-native-cursor *::before,
@@ -6,58 +6,7 @@ html.hai-hide-native-cursor *::after {
   cursor: none !important;
 }
 
-@keyframes haiImageAuraOuter {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes haiImageAuraMid {
-  0%, 100% {
-    background-position: 100% 35%;
-  }
-  50% {
-    background-position: 0% 65%;
-  }
-}
-
-/* Balanced light #CADCF9 tones so every edge glows softly instead of fading on one side */
-.hai-image-aura-outer {
-  background-image: linear-gradient(
-    130deg,
-    #CADCF9 0%,
-    #B8D2F8 35%,
-    #DCE8FD 65%,
-    #B4CFF8 100%
-  );
-  background-size: 200% 200%;
-  animation: haiImageAuraOuter 7.5s ease-in-out infinite;
-}
-
-.hai-image-aura-mid {
-  background-image: linear-gradient(
-    115deg,
-    #CADCF9 0%,
-    #9FC1F5 40%,
-    #BAD4FA 70%,
-    #93B7F2 100%
-  );
-  background-size: 200% 200%;
-  animation: haiImageAuraMid 5.6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hai-image-aura-outer,
-  .hai-image-aura-mid {
-    animation: none;
-  }
-}
-
-/* Real selectable text stays 100% visible — never use color: transparent */
-/* Guarantee zero native blue selection box anywhere inside .hai-text-block */
+/* Remove native blue browser selection box; tint real selected text dark navy */
 html body .hai-text-block::selection,
 html body .hai-text-block *::selection,
 .hai-text-block::selection,
@@ -68,10 +17,29 @@ html body .hai-text-block *::selection,
   -webkit-text-fill-color: #0F2D66 !important;
 }
 
-/* Optional: Firefox */
 html body .hai-text-block::-moz-selection,
 html body .hai-text-block *::-moz-selection {
   background: transparent !important;
   background-color: transparent !important;
   color: #0F2D66 !important;
+}
+
+/* Inline clickable phrase (optional, zero box/border) */
+.hai-phrase {
+  position: relative;
+  display: inline;
+  color: inherit;
+  border-radius: 5px;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.hai-phrase[data-hovered="true"]:not([data-selected="true"]) {
+  color: #163B7A;
+  background-color: rgba(202, 220, 249, 0.28);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hai-phrase[data-selected="true"] {
+  color: #0F2D66;
 }
