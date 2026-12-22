@@ -69,12 +69,11 @@ export const GeneratingLab: React.FC = () => {
           {/* Side-by-side Image & Text generating states */}
           <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-[1.05fr_0.95fr]">
             <GeneratingImage
-              generating={generating}
-              src={SAMPLE_IMAGE}
-              alt="Astrolabe study"
-              caption="Rendering astrolabe study…"
-              className="w-full"
-            />
+  generating={generating}
+  src={SAMPLE_IMAGE}
+  alt="Astrolabe study"
+  className="w-full"
+/>
 
             <div key={runKey}>
               <GeneratingText
