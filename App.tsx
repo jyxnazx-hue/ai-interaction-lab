@@ -1,5 +1,5 @@
-import CoCreationCanvas from "./lab/level-4-presence/interactive-hinting-editing";
+import AppToAppBridge from "./lab/level-5-system/app-to-app-bridge";
 
 export default function App() {
-  return <CoCreationCanvas />;
+  return <AppToAppBridge />;
 }
