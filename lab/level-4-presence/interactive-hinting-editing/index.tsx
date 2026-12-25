@@ -518,3 +518,4 @@ export const CoCreationCanvas: React.FC = () => {
 };
 
 export default CoCreationCanvas;
+
