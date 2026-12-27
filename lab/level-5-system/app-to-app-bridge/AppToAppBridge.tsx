@@ -9,7 +9,8 @@ import { GeneratingImage } from "../../../components/shared/GeneratingOutput";
 
 const ASSETS = {
   wallpaper: "/level-5-assets/app-to-app-bridge/wallpaper.png",
-  generatedChart: "/level-5-assets/app-to-app-bridge/generated-chart.png",
+  sourceImage: "/level-5-assets/app-to-app-bridge/source-image.png",
+  generatedImage: "/level-5-assets/app-to-app-bridge/generated-image.png",
 };
 
 type SystemStage =
@@ -22,65 +23,12 @@ type SystemStage =
   | "bridging"
   | "landed";
 
-type SteeringChip = "Simplify Chart" | "Add Fix Idea" | "Dark Slide";
+type SteeringChip = "Simplify Diagram" | "Add Keypress Flow" | "Sepia Slide";
 
 const GENERATING_STEPS = [
-  "Reading funnel data...",
-  "Isolating Connect Workspace drop-off...",
-  "Generating retention curve...",
-];
-
-const FUNNEL_ROWS = [
-  { id: "01", step: "01 · Visit", pct: 100, count: "12,400", median: "Med. 0m 45s", barClass: "bg-[#D5DCE6]" },
-  { id: "02", step: "02 · Sign Up", pct: 62, count: "7,688", median: "Med. 1m 12s", barClass: "bg-[#8EB4F5]" },
-  { id: "03", step: "03 · Connect Workspace", pct: 24, count: "2,976", median: "Med. 4m 38s", barClass: "bg-[#3B6FD4]", target: true },
-  { id: "04", step: "04 · First Project", pct: 19, count: "2,356", median: "Med. 2m 05s", barClass: "bg-[#C7D7F5]" },
-];
-
-const RAIL_ITEMS = [
-  {
-    id: "overview",
-    label: "Overview",
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="6" height="6" rx="1.5" />
-        <rect x="11" y="3" width="6" height="6" rx="1.5" />
-        <rect x="3" y="11" width="6" height="6" rx="1.5" />
-        <rect x="11" y="11" width="6" height="6" rx="1.5" />
-      </svg>
-    ),
-  },
-  {
-    id: "funnels",
-    label: "Funnels",
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 4.5h14l-5.2 6v4.5l-3.6-1.8v-2.7L3 4.5Z" />
-      </svg>
-    ),
-  },
-  {
-    id: "cohorts",
-    label: "Cohorts",
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="8" cy="7.5" r="2.8" />
-        <path d="M3 16c.6-2.8 2.4-4.2 5-4.2s4.4 1.4 5 4.2" />
-        <path d="M13.8 5.2a2.5 2.5 0 0 1 0 4.6" />
-        <path d="M15.2 12.1c1.2.6 1.8 1.9 2 3.9" />
-      </svg>
-    ),
-  },
-  {
-    id: "retention",
-    label: "Retention",
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3.5 14.5l4-4 3.2 2.8 5.8-6.8" />
-        <path d="M13 6.5h3.5V10" />
-      </svg>
-    ),
-  },
+  "Analyzing rotor assembly...",
+  "Tracing electrical signal path...",
+  "Generating Enigma diagram...",
 ];
 
 const RIBBON_TABS = [
@@ -98,13 +46,12 @@ const RIBBON_TABS = [
   "Help",
 ];
 
-/* Realistic App Icons */
-const AnalyticsIcon = () => (
+/* Archival Photo Viewer Icon */
+const PhotoViewerIcon = () => (
   <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
-    <rect x="1.5" y="1.5" width="15" height="15" rx="4" fill="#0F2D66" />
-    <rect x="4.6" y="10" width="2.1" height="4.2" rx="1" fill="#8AB4F5" />
-    <rect x="8" y="7.2" width="2.1" height="7" rx="1" fill="#CADCF9" />
-    <rect x="11.4" y="4.5" width="2.1" height="9.7" rx="1" fill="#FFFFFF" />
+    <rect x="1.5" y="2" width="15" height="14" rx="3" fill="#2A2622" stroke="#5A5248" strokeWidth="1" />
+    <circle cx="6.2" cy="6.6" r="1.5" fill="#C9A86A" />
+    <path d="M3 13l3.6-3.4 2.8 2.6 2.2-2.1L15 13.5H3V13Z" fill="#A69986" />
   </svg>
 );
 
@@ -121,12 +68,16 @@ const PowerPointIcon = () => (
 );
 
 /* Windows 11 Caption Controls */
-const WinControls = () => (
+const WinControls: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
   <div className="flex h-full items-center">
     <button
       type="button"
       tabIndex={-1}
-      className="flex h-9 w-11 items-center justify-center text-[#1F2430]/75 transition-colors hover:bg-black/5"
+      className={`flex h-9 w-11 items-center justify-center transition-colors ${
+        dark
+          ? "text-[#E5DFD5]/70 hover:bg-white/10"
+          : "text-[#1F2430]/75 hover:bg-black/5"
+      }`}
     >
       <svg width="10" height="1" viewBox="0 0 10 1" fill="currentColor">
         <rect width="10" height="1" />
@@ -135,7 +86,11 @@ const WinControls = () => (
     <button
       type="button"
       tabIndex={-1}
-      className="flex h-9 w-11 items-center justify-center text-[#1F2430]/75 transition-colors hover:bg-black/5"
+      className={`flex h-9 w-11 items-center justify-center transition-colors ${
+        dark
+          ? "text-[#E5DFD5]/70 hover:bg-white/10"
+          : "text-[#1F2430]/75 hover:bg-black/5"
+      }`}
     >
       <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.1">
         <rect x="1" y="1" width="8" height="8" rx="1" />
@@ -144,7 +99,9 @@ const WinControls = () => (
     <button
       type="button"
       tabIndex={-1}
-      className="flex h-9 w-11 items-center justify-center text-[#1F2430]/75 transition-colors hover:bg-[#E81123] hover:text-white"
+      className={`flex h-9 w-11 items-center justify-center transition-colors hover:bg-[#E81123] hover:text-white ${
+        dark ? "text-[#E5DFD5]/70" : "text-[#1F2430]/75"
+      }`}
     >
       <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.2">
         <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" />
@@ -202,20 +159,20 @@ const Waveform15: React.FC<{ active: boolean }> = ({ active }) => {
   );
 };
 
-/* Light-themed PowerPoint slide thumbnails */
+/* Crisp Official-Style Light PowerPoint Slide Thumbnails */
 const SlideThumbnailContent: React.FC<{ slideNum: number }> = ({ slideNum }) => {
   if (slideNum === 1) {
     return (
-      <div className="flex h-full w-full flex-col justify-between bg-white p-2 text-[#0F172A]">
-        <div className="h-[2px] w-5 rounded-full bg-[#2452A8]" />
+      <div className="flex h-full w-full flex-col justify-between bg-[#FAF8F4] p-2 text-[#1F1A14]">
+        <div className="h-[2px] w-5 rounded-full bg-[#8C6D3F]" />
         <div className="space-y-1">
-          <div className="text-[7px] font-semibold leading-tight tracking-tight text-[#0F172A]">
-            Q4 Product Overview
+          <div className="font-serif text-[7px] font-semibold leading-tight">
+            The Cipher War
           </div>
-          <div className="h-[2px] w-10 rounded-full bg-[#CBD5E1]" />
+          <div className="h-[1.5px] w-9 rounded-full bg-[#C9BCA4]" />
         </div>
-        <div className="flex items-center justify-between text-[5px] text-[#94A3B8]">
-          <span>Acme Product</span>
+        <div className="flex justify-between text-[4.5px] text-[#7A6F5E]">
+          <span>History Seminar</span>
           <span>1 / 3</span>
         </div>
       </div>
@@ -224,52 +181,43 @@ const SlideThumbnailContent: React.FC<{ slideNum: number }> = ({ slideNum }) => 
 
   if (slideNum === 2) {
     return (
-      <div className="grid h-full w-full grid-cols-[1.08fr_0.92fr] bg-white">
-        <div className="flex flex-col justify-between p-1.5">
-          <div>
-            <div className="text-[4px] font-semibold uppercase tracking-wider text-[#2452A8]">
-              Onboarding
-            </div>
-            <div className="mt-0.5 text-[6.5px] font-semibold leading-tight text-[#0F172A]">
-              Q4 Growth Blockers
-            </div>
-            <div className="mt-1 space-y-0.5">
-              <div className="h-[2px] w-full rounded-full bg-[#CBD5E1]" />
-              <div className="h-[2px] w-4/5 rounded-full bg-[#E2E8F0]" />
-              <div className="h-[2px] w-3/4 rounded-full bg-[#E2E8F0]" />
-            </div>
-          </div>
-          <div className="flex justify-between text-[4px] text-[#94A3B8]">
-            <span>Acme</span>
-            <span>2 / 3</span>
+      <div className="flex h-full w-full flex-col bg-[#FAF8F4] p-1.5">
+        <div className="border-b border-[#8C6D3F]/20 pb-1">
+          <div className="font-serif text-[5.8px] font-semibold leading-tight text-[#1F1A14]">
+            Inside the Enigma Signal Path
           </div>
         </div>
-        <div className="flex items-center justify-center border-l border-black/[0.06] bg-[#F1F5F9] p-1.5">
-          <div className="h-full w-full rounded-[2px] border border-dashed border-[#7FB2FF]/70 bg-[#CADCF9]/25" />
+        <div className="mt-1 grid flex-1 grid-cols-[1fr_0.9fr] gap-1">
+          <div className="space-y-1 pt-0.5">
+            <div className="h-[1.5px] w-full rounded-full bg-[#C9BCA4]" />
+            <div className="h-[1.5px] w-4/5 rounded-full bg-[#D8CEBB]" />
+            <div className="h-[1.5px] w-5/6 rounded-full bg-[#D8CEBB]" />
+          </div>
+          <div className="rounded-[2px] border border-dashed border-[#8C6D3F]/50 bg-[#EFE9DF]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-full w-full flex-col justify-between bg-white p-1.5">
+    <div className="flex h-full w-full flex-col justify-between bg-[#FAF8F4] p-1.5">
       <div>
-        <div className="text-[6.5px] font-semibold leading-tight text-[#0F172A]">
-          Q1 Activation Roadmap
+        <div className="font-serif text-[5.8px] font-semibold leading-tight text-[#1F1A14]">
+          Breaking the Code at Bletchley
         </div>
-        <div className="mt-0.5 h-[1.5px] w-8 rounded-full bg-[#CBD5E1]" />
+        <div className="mt-0.5 h-[1.5px] w-8 rounded-full bg-[#C9BCA4]" />
       </div>
       <div className="grid grid-cols-3 gap-1 py-1">
         {[1, 2, 3].map((col) => (
-          <div key={col} className="flex flex-col gap-0.5 rounded-[2px] bg-[#F1F5F9] p-1">
-            <div className="h-[2px] w-3 rounded-full bg-[#64748B]" />
-            <div className="h-[1.5px] w-full rounded-full bg-[#CBD5E1]" />
-            <div className="h-[1.5px] w-2/3 rounded-full bg-[#CBD5E1]" />
+          <div key={col} className="flex flex-col gap-0.5 rounded-[2px] bg-[#EFE9DF] p-1">
+            <div className="h-[2px] w-3 rounded-full bg-[#8C6D3F]/80" />
+            <div className="h-[1.5px] w-full rounded-full bg-[#C9BCA4]" />
+            <div className="h-[1.5px] w-2/3 rounded-full bg-[#C9BCA4]" />
           </div>
         ))}
       </div>
-      <div className="flex justify-between text-[4px] text-[#94A3B8]">
-        <span>Acme Product</span>
+      <div className="flex justify-between text-[4px] text-[#7A6F5E]">
+        <span>History Seminar</span>
         <span>3 / 3</span>
       </div>
     </div>
@@ -278,13 +226,12 @@ const SlideThumbnailContent: React.FC<{ slideNum: number }> = ({ slideNum }) => 
 
 export const AppToAppBridge: React.FC = () => {
   const desktopRef = useRef<HTMLDivElement | null>(null);
-  const analyticsDrag = useDragControls();
+  const viewerDrag = useDragControls();
   const deckDrag = useDragControls();
   const indexDrag = useDragControls();
 
   const [stage, setStage] = useState<SystemStage>("idle");
-  const [activeZ, setActiveZ] = useState<"analytics" | "deck" | "index">("analytics");
-  const [activeNav, setActiveNav] = useState("funnels");
+  const [activeZ, setActiveZ] = useState<"viewer" | "deck" | "index">("viewer");
   const [activeSlide, setActiveSlide] = useState(2);
   const [stepIndex, setStepIndex] = useState(0);
   const [activeChip, setActiveChip] = useState<SteeringChip | null>(null);
@@ -299,12 +246,11 @@ export const AppToAppBridge: React.FC = () => {
     stage === "chart_selected_listening" ||
     stage === "bridging" ||
     stage === "landed";
-  const isChartOnSlide = stage === "bridging" || stage === "landed";
-  const isDarkSlide = activeChip === "Dark Slide";
-  const isSimplified = activeChip === "Simplify Chart";
-  const hasFixIdea = activeChip === "Add Fix Idea";
+  const isDiagramOnSlide = stage === "bridging" || stage === "landed";
+  const isSepiaSlide = activeChip === "Sepia Slide";
+  const isSimplified = activeChip === "Simplify Diagram";
+  const hasKeypressFlow = activeChip === "Add Keypress Flow";
 
-  /* Generating step progression only (user controls all intent transitions) */
   useEffect(() => {
     if (stage === "generating") {
       const t1 = window.setTimeout(() => setStepIndex(1), 950);
@@ -327,16 +273,14 @@ export const AppToAppBridge: React.FC = () => {
     }
   }, [stage]);
 
-  /* Fade out landing glow smoothly over 1.2s */
   useEffect(() => {
     if (!showArrivalGlow) return;
     const t = window.setTimeout(() => setShowArrivalGlow(false), 1200);
     return () => window.clearTimeout(t);
   }, [showArrivalGlow]);
 
-  /* User clicks 03 · Connect Workspace -> opens subtle listening orb */
-  const handleSelectFunnelRow = () => {
-    setActiveZ("analytics");
+  const handleSelectRegion = () => {
+    setActiveZ("viewer");
     if (stage === "idle") {
       setStage("source_selected");
     } else if (stage === "source_selected") {
@@ -344,7 +288,6 @@ export const AppToAppBridge: React.FC = () => {
     }
   };
 
-  /* User commits voice intent on the listening orb -> morphs into Index */
   const handleCommitVoice = () => {
     if (stage === "source_selected") {
       setStage("listening_intent");
@@ -355,8 +298,7 @@ export const AppToAppBridge: React.FC = () => {
     }
   };
 
-  /* User selects the generated chart inside Index -> wakes system listening */
-  const handleSelectChart = () => {
+  const handleSelectDiagram = () => {
     setActiveZ("index");
     if (stage === "output_ready") {
       setStage("chart_selected_listening");
@@ -365,7 +307,6 @@ export const AppToAppBridge: React.FC = () => {
     }
   };
 
-  /* User points at / clicks the Slide 2 target zone -> system bridges the chart */
   const handlePlaceOnSlide = () => {
     if (stage === "chart_selected_listening") {
       setActiveSlide(2);
@@ -379,7 +320,7 @@ export const AppToAppBridge: React.FC = () => {
     setStepIndex(0);
     setShowArrivalGlow(false);
     setActiveSlide(2);
-    setActiveZ("analytics");
+    setActiveZ("viewer");
   };
 
   return (
@@ -413,196 +354,80 @@ export const AppToAppBridge: React.FC = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="fixed left-4 top-3 z-50 rounded-full border border-white/50 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#0F2D66] shadow-sm backdrop-blur-md transition-opacity hover:opacity-90"
+            className="fixed left-4 top-3 z-50 rounded-full border border-white/50 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#1F1A14] shadow-sm backdrop-blur-md transition-opacity hover:opacity-90"
           >
             Reset
           </button>
         )}
 
         {/* ============================================================
-            WINDOW 1 — Product Analytics · Q4 (Untouched)
+            WINDOW 1 — Enigma M3 — Archival Plate (Fits image height, no 100%)
            ============================================================ */}
         <AnimatePresence>
           {stage !== "landed" && (
             <motion.div
               drag
-              dragControls={analyticsDrag}
+              dragControls={viewerDrag}
               dragListener={false}
               dragMomentum={false}
               dragConstraints={desktopRef}
-              onPointerDown={() => setActiveZ("analytics")}
-              initial={{ x: 16, y: 60, opacity: 1 }}
+              onPointerDown={() => setActiveZ("viewer")}
+              initial={{ x: 24, y: 112, opacity: 1 }}
               exit={{ opacity: 0, scale: 0.96, x: -28 }}
               transition={{ duration: 0.4, ease: "easeOut" }}
-              style={{ zIndex: activeZ === "analytics" ? 30 : 20 }}
-              className="absolute flex w-[560px] flex-col overflow-hidden rounded-[10px] border border-black/15 bg-white shadow-[0_28px_68px_-16px_rgba(10,24,56,0.42),0_4px_14px_-4px_rgba(0,0,0,0.1)]"
+              style={{ zIndex: activeZ === "viewer" ? 30 : 20 }}
+              className="absolute flex w-[540px] flex-col overflow-hidden rounded-[10px] border border-black/25 bg-[#23201D] shadow-[0_28px_68px_-16px_rgba(10,16,28,0.55),0_4px_14px_-4px_rgba(0,0,0,0.2)]"
             >
-              {/* Windows 11 Title Bar */}
+              {/* Title Bar (no 100% pill) */}
               <div
                 onPointerDown={(e) => {
-                  setActiveZ("analytics");
-                  analyticsDrag.start(e);
+                  setActiveZ("viewer");
+                  viewerDrag.start(e);
                 }}
-                className="flex h-9 shrink-0 items-center justify-between border-b border-black/[0.06] bg-[#F5F7FA] pl-3.5"
+                className="flex h-9 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#2B2723] pl-3.5"
               >
-                <div className="flex items-center gap-2 text-[12px] font-medium text-[#1F2430]">
-                  <AnalyticsIcon />
-                  <span>Product Analytics · Q4</span>
+                <div className="flex items-center gap-2.5 text-[12px] font-medium text-[#EFEAE0]">
+                  <PhotoViewerIcon />
+                  <span>Enigma M3 — Archival Plate</span>
                 </div>
-                <WinControls />
+                <WinControls dark />
               </div>
 
-              {/* App Body */}
-              <div className="flex">
-                <aside className="flex w-[52px] shrink-0 flex-col items-center justify-between border-r border-black/[0.06] bg-[#F6F8FB] py-3">
-                  <div className="flex w-full flex-col items-center gap-1.5">
-                    {RAIL_ITEMS.map((item) => {
-                      const active = activeNav === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setActiveNav(item.id)}
-                          title={item.label}
-                          className={`relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-                            active
-                              ? "bg-[#E6EEF9] text-[#0F2D66]"
-                              : "text-[#4B5563] hover:bg-black/[0.04]"
-                          }`}
-                        >
-                          {active && (
-                            <span className="absolute -left-[8px] top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#1E60D5]" />
-                          )}
-                          {item.icon}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* Photo Surface tightly fitted to source-image.png */}
+              <div className="relative bg-[#23201D] p-3">
+                <div className="relative overflow-hidden rounded-lg bg-[#1C1A17] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]">
+                  <img
+                    src={ASSETS.sourceImage}
+                    alt="Enigma M3 Archival Plate"
+                    draggable={false}
+                    className={`block h-auto w-full object-contain transition-opacity duration-300 ${
+                      isSourceLocked ? "opacity-85" : "opacity-100"
+                    }`}
+                  />
 
-                  <button
+                  {/* Interactive selection region over rotor assembly & lampboard */}
+                  <motion.button
                     type="button"
-                    title="Settings"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-[#4B5563] transition-colors hover:bg-black/[0.04]"
-                  >
-                    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="10" cy="10" r="2.7" />
-                      <path d="M16.2 12.1a1.2 1.2 0 0 0 .24 1.32l.05.05a1.5 1.5 0 1 1-2.12 2.12l-.05-.05a1.2 1.2 0 0 0-1.32-.24 1.2 1.2 0 0 0-.72 1.1v.14a1.5 1.5 0 1 1-3 0v-.08a1.2 1.2 0 0 0-.78-1.1 1.2 1.2 0 0 0-1.32.24l-.05.05a1.5 1.5 0 1 1-2.12-2.12l.05-.05a1.2 1.2 0 0 0 .24-1.32 1.2 1.2 0 0 0-1.1-.72h-.14a1.5 1.5 0 1 1 0-3h.08a1.2 1.2 0 0 0 1.1-.78 1.2 1.2 0 0 0-.24-1.32l-.05-.05a1.5 1.5 0 1 1 2.12-2.12l.05.05a1.2 1.2 0 0 0 1.32.24h.06a1.2 1.2 0 0 0 .72-1.1v-.14a1.5 1.5 0 1 1 3 0v.08a1.2 1.2 0 0 0 .72 1.1 1.2 1.2 0 0 0 1.32-.24l-.05-.05a1.5 1.5 0 1 1 2.12 2.12l-.05.05a1.2 1.2 0 0 0-.24 1.32v.06a1.2 1.2 0 0 0 1.1.72h.14a1.5 1.5 0 1 1 0 3h-.08a1.2 1.2 0 0 0-1.1.72Z" />
-                    </svg>
-                  </button>
-                </aside>
-
-                <div className="relative flex min-w-0 flex-1 flex-col bg-white p-5">
-                  <div className="mb-3.5 flex items-center justify-between gap-2">
-                    <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[#111827]">
-                      Onboarding Overview
-                    </h2>
-                    <span className="rounded-md border border-black/[0.08] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#374151]">
-                      Q4 Cohort · Oct 1 – Dec 20
-                    </span>
-                  </div>
-
-                  {/* KPI Strip */}
-                  <div className="mb-3.5 grid grid-cols-3 gap-2.5">
-                    <div className="rounded-lg border border-black/[0.06] bg-[#FAFBFD] px-3 py-2">
-                      <div className="text-[10px] text-[#6B7280]">Weekly Active Users</div>
-                      <div className="mt-0.5 flex items-baseline gap-1.5">
-                        <span className="text-[14.5px] font-semibold text-[#111827]">48.2K</span>
-                        <span className="text-[9.5px] font-medium text-[#059669]">+4.2% QoQ</span>
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-black/[0.06] bg-[#FAFBFD] px-3 py-2">
-                      <div className="text-[10px] text-[#6B7280]">Activation Rate</div>
-                      <div className="mt-0.5 flex items-baseline gap-1.5">
-                        <span className="text-[14.5px] font-semibold text-[#111827]">19.0%</span>
-                        <span className="text-[9.5px] font-medium text-[#DC2626]">-2.8 pts</span>
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-black/[0.06] bg-[#FAFBFD] px-3 py-2">
-                      <div className="text-[10px] text-[#6B7280]">D7 Retention</div>
-                      <div className="mt-0.5 flex items-baseline gap-1.5">
-                        <span className="text-[14.5px] font-semibold text-[#111827]">64.1%</span>
-                        <span className="text-[9.5px] font-medium text-[#059669]">+1.1%</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Hero Card — Live HTML/CSS Funnel Bars */}
-                  <div className="flex flex-col rounded-xl border border-black/[0.08] bg-white p-3.5 shadow-[0_8px_22px_-12px_rgba(15,45,102,0.12)]">
-                    <div className="mb-2.5 text-[12.5px] font-semibold text-[#111827]">
-                      Onboarding Activation Funnel (n = 12,400)
-                    </div>
-
-                    <div className="space-y-2">
-                      {FUNNEL_ROWS.map((row) => {
-                        const isTarget = Boolean(row.target);
-                        const locked = isTarget && isSourceLocked;
-                        return (
-                          <motion.div
-                            key={row.id}
-                            onClick={isTarget ? handleSelectFunnelRow : undefined}
-                            whileHover={
-                              isTarget
-                                ? {
-                                    scale: 1.02,
-                                    boxShadow:
-                                      "0 0 0 1.5px rgba(127,178,255,0.9), 0 8px 22px -6px rgba(59,111,212,0.28), 0 0 16px 2px rgba(202,220,249,0.75)",
-                                  }
-                                : undefined
-                            }
-                            animate={
-                              locked
-                                ? {
-                                    scale: 1.02,
-                                    boxShadow:
-                                      "0 0 0 1.5px rgba(47,95,196,0.85), 0 10px 26px -6px rgba(47,95,196,0.26), 0 0 18px 2px rgba(201,224,255,0.85)",
-                                  }
-                                : { scale: 1 }
-                            }
-                            transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                            className={`rounded-lg px-2.5 py-2 transition-opacity ${
-                              isTarget
-                                ? "bg-white"
-                                : isSourceLocked
-                                ? "opacity-45"
-                                : ""
-                            }`}
-                          >
-                            <div className="mb-1 flex items-center justify-between text-[11px]">
-                              <span
-                                className={
-                                  isTarget
-                                    ? "font-semibold text-[#0F2D66]"
-                                    : "font-medium text-[#1F2937]"
-                                }
-                              >
-                                {row.step}
-                              </span>
-                              <span className="tabular-nums text-[#374151]">
-                                <strong className="font-semibold text-[#111827]">
-                                  {row.pct}%
-                                </strong>{" "}
-                                ({row.count}) · {row.median}
-                              </span>
-                            </div>
-                            <div className="h-3.5 w-full overflow-hidden rounded-[4px] bg-[#F1F5F9]">
-                              <div
-                                className={`h-full rounded-[4px] ${row.barClass}`}
-                                style={{ width: `${row.pct}%` }}
-                              />
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[11px] font-medium text-[#374151]">
-                      <span>Self-Serve: 31%</span>
-                      <span className="text-black/20">·</span>
-                      <span>Team Trial: 18%</span>
-                      <span className="text-black/20">·</span>
-                      <span>Enterprise: 44%</span>
-                    </div>
-                  </div>
+                    onClick={handleSelectRegion}
+                    aria-label="Select rotor assembly and lampboard"
+                    whileHover={{
+                      opacity: 1,
+                      boxShadow:
+                        "0 0 0 2px rgba(201,168,106,0.9), 0 0 26px 4px rgba(127,178,255,0.45)",
+                    }}
+                    animate={
+                      isSourceLocked
+                        ? {
+                            opacity: 1,
+                            scale: 1.015,
+                            boxShadow:
+                              "0 0 0 2px #7FB2FF, 0 0 30px 6px rgba(127,178,255,0.55)",
+                          }
+                        : { opacity: 0.01, scale: 1 }
+                    }
+                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
+                    className="absolute left-[14%] right-[14%] top-[18%] h-[42%] rounded-xl border border-white/40 bg-[#CADCF9]/[0.06]"
+                  />
                 </div>
               </div>
             </motion.div>
@@ -610,7 +435,7 @@ export const AppToAppBridge: React.FC = () => {
         </AnimatePresence>
 
         {/* ============================================================
-            WINDOW 3 — Q4 Product Review.deck (Untouched)
+            WINDOW 3 — Official Windows PowerPoint UI + Exhibit Slide Format
            ============================================================ */}
         <motion.div
           drag
@@ -619,11 +444,11 @@ export const AppToAppBridge: React.FC = () => {
           dragMomentum={false}
           dragConstraints={desktopRef}
           onPointerDown={() => setActiveZ("deck")}
-          initial={{ x: 596, y: 24 }}
+          initial={{ x: 588, y: 26 }}
           style={{ zIndex: activeZ === "deck" ? 30 : 20 }}
-          className="absolute flex h-[700px] w-[900px] flex-col overflow-hidden rounded-[10px] border border-black/15 bg-[#F3F3F3] shadow-[0_28px_68px_-16px_rgba(10,24,56,0.42),0_4px_14px_-4px_rgba(0,0,0,0.1)]"
+          className="absolute flex h-[700px] w-[900px] flex-col overflow-hidden rounded-[10px] border border-black/15 bg-[#F3F3F3] shadow-[0_28px_68px_-16px_rgba(10,16,28,0.45),0_4px_14px_-4px_rgba(0,0,0,0.12)]"
         >
-          {/* PowerPoint Title Bar */}
+          {/* Official PowerPoint Title Bar */}
           <div
             onPointerDown={(e) => {
               setActiveZ("deck");
@@ -641,7 +466,7 @@ export const AppToAppBridge: React.FC = () => {
               </div>
               <span className="h-3.5 w-px bg-black/10" />
               <span className="font-medium text-[#1F2430]">
-                Q4 Product Review.deck
+                WWII Cryptography.deck
               </span>
             </div>
 
@@ -659,7 +484,7 @@ export const AppToAppBridge: React.FC = () => {
             </div>
           </div>
 
-          {/* PowerPoint Ribbon Tabs + Comments & Share */}
+          {/* Official PowerPoint Ribbon Tabs + Comments & Share ▾ */}
           <div className="flex h-9 shrink-0 items-center justify-between border-b border-black/[0.07] bg-[#F8F8F8] px-3 text-[11px]">
             <div className="flex items-center gap-3.5 text-[#374151]">
               {RIBBON_TABS.map((tab) => {
@@ -722,8 +547,9 @@ export const AppToAppBridge: React.FC = () => {
           </div>
 
           {/* Main Deck Workspace */}
-          <div className="flex min-h-0 flex-1 bg-[#E6E8EC]">
-            <aside className="flex w-[148px] shrink-0 flex-col gap-3.5 border-r border-black/[0.07] bg-[#F3F3F3] p-3">
+          <div className="flex min-h-0 flex-1 bg-[#EAEBED]">
+            {/* Left Thumbnail Strip */}
+            <aside className="flex w-[144px] shrink-0 flex-col gap-3.5 border-r border-black/[0.07] bg-[#F3F3F3] p-3">
               {[1, 2, 3].map((num) => {
                 const active = num === activeSlide;
                 return (
@@ -750,153 +576,155 @@ export const AppToAppBridge: React.FC = () => {
               })}
             </aside>
 
+            {/* Redesigned Editorial Exhibit Slide (Top Header Band + Numbered 2-Col Grid) */}
             <div className="flex flex-1 items-center justify-center p-6">
               <div
-                className={`relative grid aspect-[16/10] w-full grid-cols-[1.06fr_0.94fr] overflow-hidden rounded-[8px] border border-black/10 shadow-[0_22px_52px_-16px_rgba(12,24,48,0.26)] transition-colors duration-300 ${
-                  isDarkSlide ? "bg-[#0F1B33] text-white" : "bg-[#FFFFFF] text-[#0F172A]"
+                className={`relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden rounded-[6px] border border-black/10 p-7 shadow-[0_22px_52px_-16px_rgba(12,24,48,0.25)] transition-colors duration-300 ${
+                  isSepiaSlide
+                    ? "bg-[#EFE3CC] text-[#1F1A14]"
+                    : "bg-[#FAF8F4] text-[#1F1A14]"
                 }`}
               >
-                {/* Left Editorial Column */}
-                <div className="flex flex-col justify-between p-7">
-                  <div>
-                    <div
-                      className={`flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] ${
-                        isDarkSlide ? "text-[#9EC0F6]" : "text-[#2452A8]"
-                      }`}
-                    >
-                      <span
-                        className={`h-[2px] w-4 rounded-full ${
-                          isDarkSlide ? "bg-[#9EC0F6]" : "bg-[#2452A8]"
-                        }`}
-                      />
-                      <span>Q4 Product Review · Onboarding</span>
-                    </div>
-                    <h1 className="mt-3 whitespace-nowrap font-serif text-[30px] font-normal leading-[1.1] tracking-[-0.025em]">
-                      Q4 Growth Blockers
+                {/* Top Full-Width Header Band */}
+                <div className="border-b border-[#8C6D3F]/25 pb-3.5">
+                  <div className="flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#8C6D3F]">
+                    <span>History of Cryptography · 1939–1945</span>
+                    <span className="tabular-nums text-[#7A6F5E]">Plate 02</span>
+                  </div>
+                  <div className="mt-1.5 flex items-baseline justify-between gap-4">
+                    <h1 className="whitespace-nowrap font-serif text-[28px] font-normal leading-none tracking-[-0.02em] text-[#1F1A14]">
+                      Inside the Enigma Signal Path
                     </h1>
-                    <p
-                      className={`mt-2.5 max-w-[360px] text-[13px] leading-[1.5] ${
-                        isDarkSlide ? "text-white/75" : "text-[#475569]"
-                      }`}
-                    >
-                      Activation lagged target by 2.8 pts due to workspace setup friction.
+                    <p className="max-w-[260px] text-right text-[10.5px] leading-snug text-[#5A5044]">
+                      How three rotating brass wheels turned a single keystroke into millions of combinations.
                     </p>
                   </div>
+                </div>
 
-                  <div
-                    className={`my-4 space-y-3 text-[11.5px] leading-[1.45] ${
-                      isDarkSlide ? "text-white/85" : "text-[#1E293B]"
-                    }`}
-                  >
-                    <div className="border-l-[2.5px] border-[#0F2D66] pl-3">
-                      <strong className="font-semibold">Workspace setup friction:</strong>{" "}
-                      4,712 users exit during mandatory OAuth before seeing core value.
+                {/* Main 2-Column Body: Numbered Annotations + Framed Diagram Slot */}
+                <div className="my-4 grid flex-1 grid-cols-[0.95fr_1.05fr] gap-6">
+                  {/* Left: Numbered Editorial Specifications */}
+                  <div className="flex flex-col justify-between divide-y divide-[#8C6D3F]/15">
+                    <div className="flex gap-3 py-2 first:pt-0">
+                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">
+                        01
+                      </span>
+                      <div>
+                        <div className="text-[11px] font-semibold text-[#1F1A14]">
+                          Keyboard Input
+                        </div>
+                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#4E4438]">
+                          Pressing a key sends an electrical current straight into the entry wheel.
+                        </p>
+                      </div>
                     </div>
-                    <div className="border-l-[2.5px] border-[#3B6FD4] pl-3">
-                      <strong className="font-semibold">Team Trial impact:</strong>{" "}
-                      Only 18% of Team Trial sign-ups survive the Connect step.
+
+                    <div className="flex gap-3 py-2">
+                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">
+                        02
+                      </span>
+                      <div>
+                        <div className="text-[11px] font-semibold text-[#1F1A14]">
+                          Three-Rotor Scrambling
+                        </div>
+                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#4E4438]">
+                          Each wheel rotates on every press, constantly remapping the wiring path.
+                        </p>
+                      </div>
                     </div>
-                    <div className="border-l-[2.5px] border-[#9EC0F6] pl-3">
-                      <strong className="font-semibold">Q1 fix priority:</strong>{" "}
-                      Move workspace linking behind a preview sandbox to cut the 42s median exit.
+
+                    <div className="flex gap-3 py-2 last:pb-0">
+                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">
+                        03
+                      </span>
+                      <div>
+                        <div className="text-[11px] font-semibold text-[#1F1A14]">
+                          Reflector Return
+                        </div>
+                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#4E4438]">
+                          The signal loops back through the rotors to illuminate a different cipher lamp.
+                        </p>
+                      </div>
                     </div>
-                    {hasFixIdea && (
-                      <div className="rounded-md border border-[#7FB2FF]/50 bg-[#CADCF9]/25 px-2.5 py-1 text-[10.5px] font-medium text-[#0F2D66]">
-                        Preview sandbox reduces mandatory OAuth drop-off.
+
+                    {hasKeypressFlow && (
+                      <div className="pt-2 text-[9.5px] font-medium text-[#6B5430]">
+                        Key → Plugboard → Rotors I–III → Reflector → Rotors → Lampboard
                       </div>
                     )}
                   </div>
 
-                  <div
-                    className={`flex items-center justify-between border-t pt-3 text-[10.5px] ${
-                      isDarkSlide
-                        ? "border-white/15 text-white/60"
-                        : "border-black/[0.08] text-[#64748B]"
-                    }`}
-                  >
-                    <span>Acme Product · Confidential</span>
-                    <span className="tabular-nums font-medium">2 / 3</span>
-                  </div>
-                </div>
-
-                {/* Right Panel — Subtle drop slot awaiting user placement */}
-                <div className="relative flex flex-col justify-between border-l border-black/[0.06] bg-[#F4F5F7] p-6">
-                  <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.08em] text-[#94A3B8]">
-                    <span>Retention Analysis</span>
-                    <span>Q4 Cohort</span>
-                  </div>
-
+                  {/* Right: Framed Exhibit Drop Zone / Landed Diagram */}
                   <motion.div
                     onClick={handlePlaceOnSlide}
                     whileHover={
                       stage === "chart_selected_listening"
                         ? {
-                            borderColor: "#2F5FC4",
-                            backgroundColor: "rgba(202, 220, 249, 0.3)",
+                            borderColor: "#8C6D3F",
+                            backgroundColor: "rgba(181, 148, 91, 0.14)",
                           }
                         : undefined
                     }
-                    className="relative my-4 flex flex-1 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#7FB2FF]/75 bg-[#CADCF9]/15 transition-shadow duration-500"
+                    className="relative flex flex-col items-center justify-center overflow-hidden rounded-lg border border-dashed border-[#8C6D3F]/50 bg-[#F1ECE2]/80 p-3 transition-shadow duration-500"
                     style={
                       showArrivalGlow
                         ? {
                             borderStyle: "solid",
-                            borderColor: "#7FB2FF",
+                            borderColor: "#8C6D3F",
                             boxShadow:
-                              "0 0 0 2px rgba(127,178,255,0.65), 0 0 28px 6px rgba(201,224,255,0.9)",
+                              "0 0 0 2px rgba(181,148,91,0.65), 0 0 28px 6px rgba(201,181,140,0.85)",
                           }
                         : undefined
                     }
                   >
-                    {isChartOnSlide && (
+                    {!isDiagramOnSlide ? (
+                      <span className="px-4 text-center text-[10.5px] font-medium text-[#7A6F5E]">
+                        Drop diagram or speak to place
+                      </span>
+                    ) : (
                       <motion.div
-                        layoutId="bridged-chart"
+                        layoutId="bridged-diagram"
                         transition={{
                           type: "spring",
                           stiffness: 240,
                           damping: 26,
                         }}
-                        className="flex h-full w-full flex-col justify-between rounded-xl bg-white p-3.5 shadow-[0_8px_24px_-10px_rgba(15,23,42,0.16)]"
+                        className="flex h-full w-full flex-col justify-between rounded-md bg-white p-2.5 shadow-[0_8px_22px_-10px_rgba(31,26,20,0.18)]"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="text-[11px] font-semibold text-[#111827]">
-                              Setup Retention Curve by Plan
-                            </div>
-                            <div className="text-[8.5px] text-[#6B7280]">
-                              Q4 Cohort · n = 12,400 · Step-to-step survival rate
-                            </div>
-                          </div>
-                          <span className="shrink-0 rounded bg-[#EBF2FF] px-1.5 py-0.5 text-[8.5px] font-semibold text-[#0F2D66]">
-                            -38 pts Drop · 42s Exit
-                          </span>
+                        <div className="flex items-center justify-between text-[9.5px] font-semibold text-[#1F1A14]">
+                          <span>Enigma Signal Path</span>
+                          <span className="font-normal text-[#7A6F5E]">M3 Schematic</span>
                         </div>
 
                         <img
-                          src={ASSETS.generatedChart}
-                          alt="Setup Retention Curve by Plan"
+                          src={ASSETS.generatedImage}
+                          alt="Enigma Signal Path"
                           draggable={false}
                           className={`my-1 w-full flex-1 object-contain transition-opacity ${
                             isSimplified ? "opacity-90 contrast-105" : "opacity-100"
                           }`}
                         />
 
-                        <div className="text-[8px] text-[#6B7280]">
-                          Source: Product Analytics · Q4 Cohort (n = 12,400)
+                        <div className="text-[7.5px] text-[#7A6F5E]">
+                          Source: Enigma M3 — Archival Plate
                         </div>
                       </motion.div>
                     )}
                   </motion.div>
+                </div>
 
-                  <div className="flex items-center justify-end border-t border-black/[0.06] pt-3 text-[10px] text-[#94A3B8]">
-                    <span>n = 12,400</span>
-                  </div>
+                {/* Slide Footer */}
+                <div className="flex items-center justify-between border-t border-[#8C6D3F]/20 pt-2.5 text-[9.5px] text-[#7A6F5E]">
+                  <span>History Seminar · Archival Study</span>
+                  <span className="tabular-nums font-medium text-[#3F352A]">
+                    2 / 3
+                  </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Authentic PowerPoint Bottom Status Bar */}
+          {/* Official PowerPoint Bottom Status Bar */}
           <footer className="flex h-6 shrink-0 items-center justify-between border-t border-black/[0.08] bg-[#F3F3F3] px-3 text-[10px] text-[#4B5563]">
             <div className="flex items-center gap-3">
               <span>Slide {activeSlide} of 3</span>
@@ -919,7 +747,7 @@ export const AppToAppBridge: React.FC = () => {
         </motion.div>
 
         {/* ============================================================
-            WINDOW 2 — Draggable Index OS AI Modal / Minimal Listening Orb
+            WINDOW 2 — True Glassmorphic Draggable Index OS Modal
            ============================================================ */}
         <AnimatePresence>
           {stage !== "idle" && (
@@ -930,7 +758,7 @@ export const AppToAppBridge: React.FC = () => {
               dragMomentum={false}
               dragConstraints={desktopRef}
               onPointerDown={() => setActiveZ("index")}
-              initial={{ x: isModalExpanded ? 40 : 126, y: isModalExpanded ? 170 : 652 }}
+              initial={{ x: isModalExpanded ? 40 : 200, y: isModalExpanded ? 150 : 668 }}
               style={{ zIndex: activeZ === "index" ? 40 : 35 }}
               className="fixed left-0 top-0"
             >
@@ -955,7 +783,7 @@ export const AppToAppBridge: React.FC = () => {
                 }
               />
 
-              {/* Shared-Element Shell: Minimal Orb <-> Draggable Index Modal */}
+              {/* True Glassmorphic Shell (translucent + saturated blur + specular border) */}
               <motion.div
                 layoutId="index-modal-shell"
                 transition={{ type: "spring", stiffness: 280, damping: 28 }}
@@ -963,12 +791,13 @@ export const AppToAppBridge: React.FC = () => {
                 style={{
                   width: isModalExpanded ? 400 : 184,
                   height: isModalExpanded ? 520 : 52,
-                  borderRadius: isModalExpanded ? 20 : 9999,
-                  backgroundColor: "rgba(255, 255, 255, 0.88)",
-                  backdropFilter: "blur(28px)",
-                  WebkitBackdropFilter: "blur(28px)",
+                  borderRadius: isModalExpanded ? 22 : 9999,
+                  backgroundColor: "rgba(255, 255, 255, 0.48)",
+                  backdropFilter: "blur(36px) saturate(180%)",
+                  WebkitBackdropFilter: "blur(36px) saturate(180%)",
+                  border: "1px solid rgba(255, 255, 255, 0.65)",
                   boxShadow:
-                    "0 24px 60px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.8) inset",
+                    "0 28px 64px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.35)",
                 }}
               >
                 {/* Layer 2 — Inner Edge Aura */}
@@ -977,7 +806,7 @@ export const AppToAppBridge: React.FC = () => {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 overflow-hidden"
                     style={{
-                      borderRadius: isModalExpanded ? 20 : 9999,
+                      borderRadius: isModalExpanded ? 22 : 9999,
                       padding: "1.75px",
                       WebkitMask:
                         "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
@@ -995,7 +824,7 @@ export const AppToAppBridge: React.FC = () => {
                   </div>
                 )}
 
-                {/* Minimal Listening Orb (no scripted prompt text) */}
+                {/* Minimal Listening Orb */}
                 {!isModalExpanded && (
                   <motion.button
                     type="button"
@@ -1010,7 +839,7 @@ export const AppToAppBridge: React.FC = () => {
                   </motion.button>
                 )}
 
-                {/* Expanded Draggable Index AI Modal */}
+                {/* Expanded Glassmorphic Draggable Index Modal */}
                 {isModalExpanded && (
                   <div className="flex h-full flex-col justify-between p-5">
                     <div className="flex flex-col gap-3.5">
@@ -1025,14 +854,14 @@ export const AppToAppBridge: React.FC = () => {
                         <span className="text-[14px] font-semibold tracking-[-0.01em] text-[#0F172A]">
                           Index
                         </span>
-                        <div className="flex items-center gap-1.5 text-[#64748B]">
-                          <button type="button" title="History" className="rounded-md p-1 hover:bg-black/5">
+                        <div className="flex items-center gap-1.5 text-[#334155]">
+                          <button type="button" title="History" className="rounded-md p-1 hover:bg-white/40">
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                               <circle cx="8" cy="8" r="6" />
                               <path d="M8 4.8V8l2.2 1.4" />
                             </svg>
                           </button>
-                          <button type="button" title="Expand" className="rounded-md p-1 hover:bg-black/5">
+                          <button type="button" title="Expand" className="rounded-md p-1 hover:bg-white/40">
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                               <path d="M9.5 3H13v3.5M6.5 13H3V9.5M13 3l-4 4M3 13l4-4" />
                             </svg>
@@ -1041,7 +870,7 @@ export const AppToAppBridge: React.FC = () => {
                             type="button"
                             onClick={handleReset}
                             title="Close"
-                            className="rounded-md p-1 hover:bg-black/5"
+                            className="rounded-md p-1 hover:bg-white/40"
                           >
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                               <path d="M4 4l8 8M12 4l-8 8" />
@@ -1050,24 +879,22 @@ export const AppToAppBridge: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Context reference pill */}
-                      <div className="text-[11px] font-medium text-[#64748B]">
-                        Product Analytics · Connect Workspace
+                      <div className="text-[11px] font-medium text-[#334155]">
+                        Enigma M3 — Archival Plate · Rotor assembly & lampboard
                       </div>
 
-                      {/* Cycling status label while generating */}
                       {stage === "generating" && (
-                        <div className="text-[11px] font-medium text-[#2F5FC4]">
+                        <div className="text-[11px] font-medium text-[#1D4ED8]">
                           {GENERATING_STEPS[stepIndex]}
                         </div>
                       )}
 
                       {/* 16:9 Image Slot reusing universal GeneratingImage */}
-                      <div className="relative h-[198px] w-full overflow-hidden rounded-xl">
-                        {!isChartOnSlide ? (
+                      <div className="relative h-[198px] w-full overflow-hidden rounded-xl border border-white/60 shadow-sm">
+                        {!isDiagramOnSlide ? (
                           <motion.div
-                            layoutId="bridged-chart"
-                            onClick={handleSelectChart}
+                            layoutId="bridged-diagram"
+                            onClick={handleSelectDiagram}
                             animate={
                               stage === "chart_selected_listening"
                                 ? {
@@ -1086,14 +913,14 @@ export const AppToAppBridge: React.FC = () => {
                           >
                             <GeneratingImage
                               generating={stage === "generating"}
-                              src={ASSETS.generatedChart}
-                              alt="Setup Retention Curve by Plan"
+                              src={ASSETS.generatedImage}
+                              alt="Enigma Signal Path"
                               className="h-full w-full rounded-xl"
                               style={{ aspectRatio: "16 / 9" }}
                             />
                           </motion.div>
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center rounded-xl border border-black/[0.06] bg-[#F8FAFC] text-[10.5px] font-medium text-[#64748B]">
+                          <div className="flex h-full w-full items-center justify-center rounded-xl bg-white/50 text-[10.5px] font-medium text-[#334155]">
                             Placed on Slide 2
                           </div>
                         )}
@@ -1102,17 +929,17 @@ export const AppToAppBridge: React.FC = () => {
                       {/* Output bullets & steering chips */}
                       {stage !== "generating" && (
                         <div className="space-y-2.5">
-                          <ul className="space-y-1 text-[11px] leading-snug text-[#334155]">
+                          <ul className="space-y-1 text-[11px] leading-snug text-[#1E293B]">
                             <li>
-                              • Biggest drop at <strong className="font-semibold text-[#0F172A]">Connect Workspace</strong> (-38 pts / 4,712 users lost).
+                              • Three brass rotors step on each press, remapping the wiring path.
                             </li>
                             <li>
-                              • Median OAuth exit is <strong className="font-semibold text-[#0F172A]">42 sec</strong>, hitting Team Trial (18% survival).
+                              • The reflector returns current to light a cipher lamp.
                             </li>
                           </ul>
 
                           <div className="flex flex-wrap items-center gap-1.5">
-                            {(["Simplify Chart", "Add Fix Idea", "Dark Slide"] as SteeringChip[]).map(
+                            {(["Simplify Diagram", "Add Keypress Flow", "Sepia Slide"] as SteeringChip[]).map(
                               (chip) => {
                                 const active = activeChip === chip;
                                 return (
@@ -1123,7 +950,7 @@ export const AppToAppBridge: React.FC = () => {
                                     className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium transition-colors ${
                                       active
                                         ? "border-[#0F2D66] bg-[#0F2D66] text-white"
-                                        : "border-[#CADCF9] bg-[#F4F8FF] text-[#0F2D66] hover:bg-[#CADCF9]/50"
+                                        : "border-white/70 bg-white/55 text-[#0F2D66] hover:bg-white/80"
                                     }`}
                                   >
                                     {chip}
@@ -1136,14 +963,14 @@ export const AppToAppBridge: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Prominent Bottom Ask-to-Refine / Mic Bar (52px) */}
+                    {/* Glassy Bottom Ask-to-Refine / Mic Bar */}
                     <div
-                      className="flex h-[52px] shrink-0 items-center justify-between rounded-full border-[1.5px] border-[#7FB2FF]/40 bg-white px-4"
+                      className="flex h-[52px] shrink-0 items-center justify-between rounded-full border border-white/75 bg-white/75 px-4 backdrop-blur-md"
                       style={{
-                        boxShadow: "0 8px 24px rgba(47, 95, 196, 0.12)",
+                        boxShadow: "0 8px 24px rgba(47, 95, 196, 0.14)",
                       }}
                     >
-                      <span className="truncate pr-2 text-[12px] font-medium text-[#64748B]">
+                      <span className="truncate pr-2 text-[12px] font-medium text-[#475569]">
                         Ask a follow-up or refine...
                       </span>
                       <Waveform15 active={isVoiceActive} />
