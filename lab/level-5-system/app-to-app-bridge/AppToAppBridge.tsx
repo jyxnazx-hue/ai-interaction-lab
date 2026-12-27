@@ -5,21 +5,22 @@ import {
   useDragControls,
 } from "framer-motion";
 import { AIPointerProvider } from "../../../components/shared/AIPointer";
+import { GeneratingImage } from "../../../components/shared/GeneratingOutput";
 
 const ASSETS = {
   wallpaper: "/level-5-assets/app-to-app-bridge/wallpaper.png",
   generatedChart: "/level-5-assets/app-to-app-bridge/generated-chart.png",
 };
 
-type BridgeState =
+type SystemStage =
   | "idle"
   | "source_selected"
-  | "listening_initial"
-  | "morph_and_generating"
+  | "listening_intent"
+  | "generating"
   | "output_ready"
-  | "image_selected_and_listening"
-  | "bridging_place"
-  | "settled_final";
+  | "chart_selected_listening"
+  | "bridging"
+  | "landed";
 
 type SteeringChip = "Simplify Chart" | "Add Fix Idea" | "Dark Slide";
 
@@ -279,45 +280,36 @@ export const AppToAppBridge: React.FC = () => {
   const desktopRef = useRef<HTMLDivElement | null>(null);
   const analyticsDrag = useDragControls();
   const deckDrag = useDragControls();
+  const indexDrag = useDragControls();
 
-  const [bridgeState, setBridgeState] = useState<BridgeState>("idle");
-  const [activeZ, setActiveZ] = useState<"analytics" | "deck">("analytics");
+  const [stage, setStage] = useState<SystemStage>("idle");
+  const [activeZ, setActiveZ] = useState<"analytics" | "deck" | "index">("analytics");
   const [activeNav, setActiveNav] = useState("funnels");
   const [activeSlide, setActiveSlide] = useState(2);
   const [stepIndex, setStepIndex] = useState(0);
   const [activeChip, setActiveChip] = useState<SteeringChip | null>(null);
   const [showArrivalGlow, setShowArrivalGlow] = useState(false);
 
-  const isSourceLocked = bridgeState !== "idle";
+  const isSourceLocked = stage !== "idle";
   const isVoiceActive =
-    bridgeState === "listening_initial" ||
-    bridgeState === "image_selected_and_listening";
+    stage === "listening_intent" || stage === "chart_selected_listening";
   const isModalExpanded =
-    bridgeState === "morph_and_generating" ||
-    bridgeState === "output_ready" ||
-    bridgeState === "image_selected_and_listening" ||
-    bridgeState === "bridging_place" ||
-    bridgeState === "settled_final";
-  const isChartOnSlide =
-    bridgeState === "bridging_place" || bridgeState === "settled_final";
+    stage === "generating" ||
+    stage === "output_ready" ||
+    stage === "chart_selected_listening" ||
+    stage === "bridging" ||
+    stage === "landed";
+  const isChartOnSlide = stage === "bridging" || stage === "landed";
   const isDarkSlide = activeChip === "Dark Slide";
   const isSimplified = activeChip === "Simplify Chart";
   const hasFixIdea = activeChip === "Add Fix Idea";
 
-  /* State machine timers */
+  /* Generating step progression only (user controls all intent transitions) */
   useEffect(() => {
-    if (bridgeState === "listening_initial") {
-      const t = window.setTimeout(() => {
-        setStepIndex(0);
-        setBridgeState("morph_and_generating");
-      }, 1500);
-      return () => window.clearTimeout(t);
-    }
-
-    if (bridgeState === "morph_and_generating") {
-      const t1 = window.setTimeout(() => setStepIndex(1), 900);
-      const t2 = window.setTimeout(() => setStepIndex(2), 1800);
-      const t3 = window.setTimeout(() => setBridgeState("output_ready"), 2700);
+    if (stage === "generating") {
+      const t1 = window.setTimeout(() => setStepIndex(1), 950);
+      const t2 = window.setTimeout(() => setStepIndex(2), 1900);
+      const t3 = window.setTimeout(() => setStage("output_ready"), 2850);
       return () => {
         window.clearTimeout(t1);
         window.clearTimeout(t2);
@@ -325,23 +317,15 @@ export const AppToAppBridge: React.FC = () => {
       };
     }
 
-    if (bridgeState === "image_selected_and_listening") {
+    if (stage === "bridging") {
       const t = window.setTimeout(() => {
-        setActiveSlide(2);
-        setBridgeState("bridging_place");
-      }, 1550);
-      return () => window.clearTimeout(t);
-    }
-
-    if (bridgeState === "bridging_place") {
-      const t = window.setTimeout(() => {
-        setBridgeState("settled_final");
+        setStage("landed");
         setShowArrivalGlow(true);
         setActiveZ("deck");
-      }, 560);
+      }, 540);
       return () => window.clearTimeout(t);
     }
-  }, [bridgeState]);
+  }, [stage]);
 
   /* Fade out landing glow smoothly over 1.2s */
   useEffect(() => {
@@ -350,23 +334,47 @@ export const AppToAppBridge: React.FC = () => {
     return () => window.clearTimeout(t);
   }, [showArrivalGlow]);
 
+  /* User clicks 03 · Connect Workspace -> opens subtle listening orb */
   const handleSelectFunnelRow = () => {
     setActiveZ("analytics");
-    if (bridgeState === "idle") {
-      setBridgeState("source_selected");
-    } else if (bridgeState === "source_selected") {
-      setBridgeState("listening_initial");
+    if (stage === "idle") {
+      setStage("source_selected");
+    } else if (stage === "source_selected") {
+      setStage("listening_intent");
     }
   };
 
-  const handleSelectChartImage = () => {
-    if (bridgeState === "output_ready") {
-      setBridgeState("image_selected_and_listening");
+  /* User commits voice intent on the listening orb -> morphs into Index */
+  const handleCommitVoice = () => {
+    if (stage === "source_selected") {
+      setStage("listening_intent");
+    } else if (stage === "listening_intent") {
+      setStepIndex(0);
+      setActiveZ("index");
+      setStage("generating");
+    }
+  };
+
+  /* User selects the generated chart inside Index -> wakes system listening */
+  const handleSelectChart = () => {
+    setActiveZ("index");
+    if (stage === "output_ready") {
+      setStage("chart_selected_listening");
+    } else if (stage === "chart_selected_listening") {
+      setStage("output_ready");
+    }
+  };
+
+  /* User points at / clicks the Slide 2 target zone -> system bridges the chart */
+  const handlePlaceOnSlide = () => {
+    if (stage === "chart_selected_listening") {
+      setActiveSlide(2);
+      setStage("bridging");
     }
   };
 
   const handleReset = () => {
-    setBridgeState("idle");
+    setStage("idle");
     setActiveChip(null);
     setStepIndex(0);
     setShowArrivalGlow(false);
@@ -387,17 +395,8 @@ export const AppToAppBridge: React.FC = () => {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
-        @keyframes haiSkeletonDrift {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
         .hai-edge-aura {
           animation: haiEdgeSweep 6s linear infinite;
-        }
-        .hai-skeleton-mesh {
-          background: linear-gradient(135deg, #A8D4FF, #CDE6FF, #EBF4FF, #FFFFFF, #A8D4FF);
-          background-size: 280% 280%;
-          animation: haiSkeletonDrift 3.6s ease-in-out infinite;
         }
       `}</style>
 
@@ -410,22 +409,21 @@ export const AppToAppBridge: React.FC = () => {
           backgroundPosition: "center",
         }}
       >
-        {/* Minimal Reset Control when past idle */}
-        {bridgeState !== "idle" && (
+        {stage !== "idle" && (
           <button
             type="button"
             onClick={handleReset}
             className="fixed left-4 top-3 z-50 rounded-full border border-white/50 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#0F2D66] shadow-sm backdrop-blur-md transition-opacity hover:opacity-90"
           >
-            Reset Flow
+            Reset
           </button>
         )}
 
         {/* ============================================================
-            WINDOW 1 — Product Analytics · Q4 (Dismisses in settled_final)
+            WINDOW 1 — Product Analytics · Q4 (Untouched)
            ============================================================ */}
         <AnimatePresence>
-          {bridgeState !== "settled_final" && (
+          {stage !== "landed" && (
             <motion.div
               drag
               dragControls={analyticsDrag}
@@ -434,12 +432,12 @@ export const AppToAppBridge: React.FC = () => {
               dragConstraints={desktopRef}
               onPointerDown={() => setActiveZ("analytics")}
               initial={{ x: 16, y: 60, opacity: 1 }}
-              exit={{ opacity: 0, scale: 0.96, x: -30 }}
-              transition={{ duration: 0.42, ease: "easeOut" }}
+              exit={{ opacity: 0, scale: 0.96, x: -28 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
               style={{ zIndex: activeZ === "analytics" ? 30 : 20 }}
               className="absolute flex w-[560px] flex-col overflow-hidden rounded-[10px] border border-black/15 bg-white shadow-[0_28px_68px_-16px_rgba(10,24,56,0.42),0_4px_14px_-4px_rgba(0,0,0,0.1)]"
             >
-              {/* Windows 11 Title Bar (Drag Handle) */}
+              {/* Windows 11 Title Bar */}
               <div
                 onPointerDown={(e) => {
                   setActiveZ("analytics");
@@ -456,7 +454,6 @@ export const AppToAppBridge: React.FC = () => {
 
               {/* App Body */}
               <div className="flex">
-                {/* Icon-only Sidebar */}
                 <aside className="flex w-[52px] shrink-0 flex-col items-center justify-between border-r border-black/[0.06] bg-[#F6F8FB] py-3">
                   <div className="flex w-full flex-col items-center gap-1.5">
                     {RAIL_ITEMS.map((item) => {
@@ -494,7 +491,6 @@ export const AppToAppBridge: React.FC = () => {
                   </button>
                 </aside>
 
-                {/* Main Analytics Surface */}
                 <div className="relative flex min-w-0 flex-1 flex-col bg-white p-5">
                   <div className="mb-3.5 flex items-center justify-between gap-2">
                     <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[#111827]">
@@ -614,7 +610,7 @@ export const AppToAppBridge: React.FC = () => {
         </AnimatePresence>
 
         {/* ============================================================
-            WINDOW 3 — Q4 Product Review.deck (Always visible)
+            WINDOW 3 — Q4 Product Review.deck (Untouched)
            ============================================================ */}
         <motion.div
           drag
@@ -663,7 +659,7 @@ export const AppToAppBridge: React.FC = () => {
             </div>
           </div>
 
-          {/* PowerPoint Ribbon Tabs + Comments & Share ▾ */}
+          {/* PowerPoint Ribbon Tabs + Comments & Share */}
           <div className="flex h-9 shrink-0 items-center justify-between border-b border-black/[0.07] bg-[#F8F8F8] px-3 text-[11px]">
             <div className="flex items-center gap-3.5 text-[#374151]">
               {RIBBON_TABS.map((tab) => {
@@ -727,7 +723,6 @@ export const AppToAppBridge: React.FC = () => {
 
           {/* Main Deck Workspace */}
           <div className="flex min-h-0 flex-1 bg-[#E6E8EC]">
-            {/* Left Slide Thumbnail Strip */}
             <aside className="flex w-[148px] shrink-0 flex-col gap-3.5 border-r border-black/[0.07] bg-[#F3F3F3] p-3">
               {[1, 2, 3].map((num) => {
                 const active = num === activeSlide;
@@ -755,7 +750,6 @@ export const AppToAppBridge: React.FC = () => {
               })}
             </aside>
 
-            {/* Executive Slide Canvas */}
             <div className="flex flex-1 items-center justify-center p-6">
               <div
                 className={`relative grid aspect-[16/10] w-full grid-cols-[1.06fr_0.94fr] overflow-hidden rounded-[8px] border border-black/10 shadow-[0_22px_52px_-16px_rgba(12,24,48,0.26)] transition-colors duration-300 ${
@@ -789,7 +783,6 @@ export const AppToAppBridge: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Key Focus Areas */}
                   <div
                     className={`my-4 space-y-3 text-[11.5px] leading-[1.45] ${
                       isDarkSlide ? "text-white/85" : "text-[#1E293B]"
@@ -826,14 +819,23 @@ export const AppToAppBridge: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Right Panel — Subtle dashed #7FB2FF drop slot / Landed Bridged Chart */}
+                {/* Right Panel — Subtle drop slot awaiting user placement */}
                 <div className="relative flex flex-col justify-between border-l border-black/[0.06] bg-[#F4F5F7] p-6">
                   <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.08em] text-[#94A3B8]">
                     <span>Retention Analysis</span>
                     <span>Q4 Cohort</span>
                   </div>
 
-                  <div
+                  <motion.div
+                    onClick={handlePlaceOnSlide}
+                    whileHover={
+                      stage === "chart_selected_listening"
+                        ? {
+                            borderColor: "#2F5FC4",
+                            backgroundColor: "rgba(202, 220, 249, 0.3)",
+                          }
+                        : undefined
+                    }
                     className="relative my-4 flex flex-1 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#7FB2FF]/75 bg-[#CADCF9]/15 transition-shadow duration-500"
                     style={
                       showArrivalGlow
@@ -884,7 +886,7 @@ export const AppToAppBridge: React.FC = () => {
                         </div>
                       </motion.div>
                     )}
-                  </div>
+                  </motion.div>
 
                   <div className="flex items-center justify-end border-t border-black/[0.06] pt-3 text-[10px] text-[#94A3B8]">
                     <span>n = 12,400</span>
@@ -917,18 +919,22 @@ export const AppToAppBridge: React.FC = () => {
         </motion.div>
 
         {/* ============================================================
-            WINDOW 2 — Index OS AI Modal / Pre-Morph Listening Pill
+            WINDOW 2 — Draggable Index OS AI Modal / Minimal Listening Orb
            ============================================================ */}
         <AnimatePresence>
-          {bridgeState !== "idle" && (
-            <div
-              className={`fixed z-40 ${
-                isModalExpanded
-                  ? "bottom-6 left-10"
-                  : "bottom-8 left-[126px]"
-              }`}
+          {stage !== "idle" && (
+            <motion.div
+              drag={isModalExpanded}
+              dragControls={indexDrag}
+              dragListener={false}
+              dragMomentum={false}
+              dragConstraints={desktopRef}
+              onPointerDown={() => setActiveZ("index")}
+              initial={{ x: isModalExpanded ? 40 : 126, y: isModalExpanded ? 170 : 652 }}
+              style={{ zIndex: activeZ === "index" ? 40 : 35 }}
+              className="fixed left-0 top-0"
             >
-              {/* Layer 1 — Ambient Outer Halo (Active during listening/speaking) */}
+              {/* Layer 1 — Ambient Outer Halo */}
               <motion.div
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-6 rounded-[36px]"
@@ -949,13 +955,13 @@ export const AppToAppBridge: React.FC = () => {
                 }
               />
 
-              {/* Shared-Element Shell: 340×52 pill <-> 400×520 modal */}
+              {/* Shared-Element Shell: Minimal Orb <-> Draggable Index Modal */}
               <motion.div
                 layoutId="index-modal-shell"
                 transition={{ type: "spring", stiffness: 280, damping: 28 }}
                 className="relative overflow-hidden"
                 style={{
-                  width: isModalExpanded ? 400 : 340,
+                  width: isModalExpanded ? 400 : 184,
                   height: isModalExpanded ? 520 : 52,
                   borderRadius: isModalExpanded ? 20 : 9999,
                   backgroundColor: "rgba(255, 255, 255, 0.88)",
@@ -965,8 +971,8 @@ export const AppToAppBridge: React.FC = () => {
                     "0 24px 60px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.8) inset",
                 }}
               >
-                {/* Layer 2 — Inner Edge Aura (1.5px–2px masked conic stroke) */}
-                {(bridgeState === "morph_and_generating" || isVoiceActive) && (
+                {/* Layer 2 — Inner Edge Aura */}
+                {(stage === "generating" || isVoiceActive) && (
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -989,31 +995,33 @@ export const AppToAppBridge: React.FC = () => {
                   </div>
                 )}
 
-                {/* Pre-Morph Listening Pill (States 2 & 3) */}
+                {/* Minimal Listening Orb (no scripted prompt text) */}
                 {!isModalExpanded && (
                   <motion.button
                     type="button"
                     initial={{ y: 12, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ duration: 0.24, ease: "easeOut" }}
-                    onClick={() => setBridgeState("listening_initial")}
-                    className="flex h-full w-full items-center justify-between px-4 text-left"
+                    onClick={handleCommitVoice}
+                    className="flex h-full w-full items-center justify-center px-4"
+                    aria-label="Voice input"
                   >
-                    <span className="truncate pr-2 text-[12px] font-medium text-[#0F172A]">
-                      {bridgeState === "listening_initial"
-                        ? "“Summarize this drop-off for my review slide.”"
-                        : "Ask Index about Connect Workspace..."}
-                    </span>
-                    <Waveform15 active={bridgeState === "listening_initial"} />
+                    <Waveform15 active={stage === "listening_intent"} />
                   </motion.button>
                 )}
 
-                {/* Expanded Index OS Modal (States 4–8) */}
+                {/* Expanded Draggable Index AI Modal */}
                 {isModalExpanded && (
                   <div className="flex h-full flex-col justify-between p-5">
                     <div className="flex flex-col gap-3.5">
-                      {/* Header */}
-                      <div className="flex items-center justify-between">
+                      {/* Header (Drag Handle) */}
+                      <div
+                        onPointerDown={(e) => {
+                          setActiveZ("index");
+                          indexDrag.start(e);
+                        }}
+                        className="flex items-center justify-between pb-1"
+                      >
                         <span className="text-[14px] font-semibold tracking-[-0.01em] text-[#0F172A]">
                           Index
                         </span>
@@ -1042,25 +1050,26 @@ export const AppToAppBridge: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Pinned User Question */}
-                      <div className="rounded-xl bg-[#F4F7FC] px-3.5 py-2 text-[11.5px] font-medium text-[#1E293B]">
-                        “Summarize this drop-off for my review slide.”
+                      {/* Context reference pill */}
+                      <div className="text-[11px] font-medium text-[#64748B]">
+                        Product Analytics · Connect Workspace
                       </div>
 
-                      {/* 352×198 (16:9) Image Slot */}
-                      <div className="relative h-[198px] w-full overflow-hidden rounded-xl border border-black/[0.06] bg-white">
-                        {bridgeState === "morph_and_generating" ? (
-                          <div className="hai-skeleton-mesh flex h-full w-full items-center justify-center">
-                            <span className="rounded-full bg-white/80 px-3 py-1 text-[10.5px] font-medium text-[#0F2D66] backdrop-blur">
-                              {GENERATING_STEPS[stepIndex]}
-                            </span>
-                          </div>
-                        ) : !isChartOnSlide ? (
+                      {/* Cycling status label while generating */}
+                      {stage === "generating" && (
+                        <div className="text-[11px] font-medium text-[#2F5FC4]">
+                          {GENERATING_STEPS[stepIndex]}
+                        </div>
+                      )}
+
+                      {/* 16:9 Image Slot reusing universal GeneratingImage */}
+                      <div className="relative h-[198px] w-full overflow-hidden rounded-xl">
+                        {!isChartOnSlide ? (
                           <motion.div
                             layoutId="bridged-chart"
-                            onClick={handleSelectChartImage}
+                            onClick={handleSelectChart}
                             animate={
-                              bridgeState === "image_selected_and_listening"
+                              stage === "chart_selected_listening"
                                 ? {
                                     scale: 1.015,
                                     boxShadow:
@@ -1073,27 +1082,25 @@ export const AppToAppBridge: React.FC = () => {
                               stiffness: 320,
                               damping: 26,
                             }}
-                            className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl bg-white p-1.5"
+                            className="h-full w-full overflow-hidden rounded-xl"
                           >
-                            <motion.img
+                            <GeneratingImage
+                              generating={stage === "generating"}
                               src={ASSETS.generatedChart}
                               alt="Setup Retention Curve by Plan"
-                              draggable={false}
-                              initial={{ filter: "blur(14px)", opacity: 0 }}
-                              animate={{ filter: "blur(0px)", opacity: 1 }}
-                              transition={{ duration: 0.42, ease: "easeOut" }}
-                              className="h-full w-full object-contain"
+                              className="h-full w-full rounded-xl"
+                              style={{ aspectRatio: "16 / 9" }}
                             />
                           </motion.div>
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[#F8FAFC] text-[10.5px] font-medium text-[#64748B]">
-                            Placed on Slide 2 · Q4 Growth Blockers
+                          <div className="flex h-full w-full items-center justify-center rounded-xl border border-black/[0.06] bg-[#F8FAFC] text-[10.5px] font-medium text-[#64748B]">
+                            Placed on Slide 2
                           </div>
                         )}
                       </div>
 
-                      {/* Two crisp bullets + steering pills (States 5–8) */}
-                      {bridgeState !== "morph_and_generating" && (
+                      {/* Output bullets & steering chips */}
+                      {stage !== "generating" && (
                         <div className="space-y-2.5">
                           <ul className="space-y-1 text-[11px] leading-snug text-[#334155]">
                             <li>
@@ -1129,24 +1136,22 @@ export const AppToAppBridge: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Prominent Bottom Ask-to-Refine / Mic Bar (52px Hero OS Control) */}
+                    {/* Prominent Bottom Ask-to-Refine / Mic Bar (52px) */}
                     <div
                       className="flex h-[52px] shrink-0 items-center justify-between rounded-full border-[1.5px] border-[#7FB2FF]/40 bg-white px-4"
                       style={{
                         boxShadow: "0 8px 24px rgba(47, 95, 196, 0.12)",
                       }}
                     >
-                      <span className="truncate pr-2 text-[12px] font-medium text-[#475569]">
-                        {bridgeState === "image_selected_and_listening"
-                          ? "“Place this right here on the slide.”"
-                          : "Ask to refine or place..."}
+                      <span className="truncate pr-2 text-[12px] font-medium text-[#64748B]">
+                        Ask a follow-up or refine...
                       </span>
                       <Waveform15 active={isVoiceActive} />
                     </div>
                   </div>
                 )}
               </motion.div>
-            </div>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>
