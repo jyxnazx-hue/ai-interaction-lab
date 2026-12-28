@@ -6,6 +6,8 @@ import {
 } from "framer-motion";
 import { AIPointerProvider } from "../../../components/shared/AIPointer";
 import { GeneratingImage } from "../../../components/shared/GeneratingOutput";
+import { FocusLasso } from "../../../components/shared/FocusLasso";
+import { VoiceLens } from "../../../components/shared/VoiceLens";
 
 const ASSETS = {
   wallpaper: "/level-5-assets/app-to-app-bridge/wallpaper.png",
@@ -16,10 +18,10 @@ const ASSETS = {
 type SystemStage =
   | "idle"
   | "source_selected"
-  | "listening_intent"
+  | "listening_initial"
   | "generating"
   | "output_ready"
-  | "chart_selected_listening"
+  | "diagram_selected_listening"
   | "bridging"
   | "landed";
 
@@ -46,7 +48,6 @@ const RIBBON_TABS = [
   "Help",
 ];
 
-/* Archival Photo Viewer Icon */
 const PhotoViewerIcon = () => (
   <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
     <rect x="1.5" y="2" width="15" height="14" rx="3" fill="#2A2622" stroke="#5A5248" strokeWidth="1" />
@@ -67,16 +68,13 @@ const PowerPointIcon = () => (
   </svg>
 );
 
-/* Windows 11 Caption Controls */
 const WinControls: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
   <div className="flex h-full items-center">
     <button
       type="button"
       tabIndex={-1}
       className={`flex h-9 w-11 items-center justify-center transition-colors ${
-        dark
-          ? "text-[#E5DFD5]/70 hover:bg-white/10"
-          : "text-[#1F2430]/75 hover:bg-black/5"
+        dark ? "text-[#E5DFD5]/70 hover:bg-white/10" : "text-[#1F2430]/75 hover:bg-black/5"
       }`}
     >
       <svg width="10" height="1" viewBox="0 0 10 1" fill="currentColor">
@@ -87,9 +85,7 @@ const WinControls: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
       type="button"
       tabIndex={-1}
       className={`flex h-9 w-11 items-center justify-center transition-colors ${
-        dark
-          ? "text-[#E5DFD5]/70 hover:bg-white/10"
-          : "text-[#1F2430]/75 hover:bg-black/5"
+        dark ? "text-[#E5DFD5]/70 hover:bg-white/10" : "text-[#1F2430]/75 hover:bg-black/5"
       }`}
     >
       <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.1">
@@ -110,56 +106,6 @@ const WinControls: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
   </div>
 );
 
-/* 5 clusters x 3 vertical waveform bars (15 bars total) */
-const Waveform15: React.FC<{ active: boolean }> = ({ active }) => {
-  const clusters = [
-    [0.45, 0.72, 0.5],
-    [0.65, 1.0, 0.7],
-    [0.85, 0.95, 0.6],
-    [0.55, 0.88, 0.75],
-    [0.4, 0.65, 0.45],
-  ];
-
-  return (
-    <div className="flex h-5 items-center gap-[5px]">
-      {clusters.map((bars, cIdx) => (
-        <div key={cIdx} className="flex items-center gap-[2px]">
-          {bars.map((amp, bIdx) => (
-            <motion.span
-              key={`${cIdx}-${bIdx}`}
-              className="w-[2.5px] rounded-full bg-[#2F5FC4]"
-              animate={
-                active
-                  ? {
-                      height: [
-                        4,
-                        Math.round(6 + amp * 13),
-                        Math.round(4 + amp * 7),
-                        Math.round(7 + amp * 12),
-                        4,
-                      ],
-                    }
-                  : { height: 4 }
-              }
-              transition={
-                active
-                  ? {
-                      repeat: Infinity,
-                      duration: 0.92,
-                      delay: cIdx * 0.08 + bIdx * 0.04,
-                      ease: "easeInOut",
-                    }
-                  : { duration: 0.2 }
-              }
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-};
-
-/* Crisp Official-Style Light PowerPoint Slide Thumbnails */
 const SlideThumbnailContent: React.FC<{ slideNum: number }> = ({ slideNum }) => {
   if (slideNum === 1) {
     return (
@@ -238,12 +184,12 @@ export const AppToAppBridge: React.FC = () => {
   const [showArrivalGlow, setShowArrivalGlow] = useState(false);
 
   const isSourceLocked = stage !== "idle";
-  const isVoiceActive =
-    stage === "listening_intent" || stage === "chart_selected_listening";
+  const isInitialListening = stage === "listening_initial";
+  const isPlacementListening = stage === "diagram_selected_listening";
   const isModalExpanded =
     stage === "generating" ||
     stage === "output_ready" ||
-    stage === "chart_selected_listening" ||
+    stage === "diagram_selected_listening" ||
     stage === "bridging" ||
     stage === "landed";
   const isDiagramOnSlide = stage === "bridging" || stage === "landed";
@@ -268,7 +214,7 @@ export const AppToAppBridge: React.FC = () => {
         setStage("landed");
         setShowArrivalGlow(true);
         setActiveZ("deck");
-      }, 540);
+      }, 520);
       return () => window.clearTimeout(t);
     }
   }, [stage]);
@@ -284,14 +230,14 @@ export const AppToAppBridge: React.FC = () => {
     if (stage === "idle") {
       setStage("source_selected");
     } else if (stage === "source_selected") {
-      setStage("listening_intent");
+      setStage("listening_initial");
     }
   };
 
-  const handleCommitVoice = () => {
+  const handleCommitInitialVoice = () => {
     if (stage === "source_selected") {
-      setStage("listening_intent");
-    } else if (stage === "listening_intent") {
+      setStage("listening_initial");
+    } else if (stage === "listening_initial") {
       setStepIndex(0);
       setActiveZ("index");
       setStage("generating");
@@ -301,14 +247,14 @@ export const AppToAppBridge: React.FC = () => {
   const handleSelectDiagram = () => {
     setActiveZ("index");
     if (stage === "output_ready") {
-      setStage("chart_selected_listening");
-    } else if (stage === "chart_selected_listening") {
+      setStage("diagram_selected_listening");
+    } else if (stage === "diagram_selected_listening") {
       setStage("output_ready");
     }
   };
 
   const handlePlaceOnSlide = () => {
-    if (stage === "chart_selected_listening") {
+    if (stage === "diagram_selected_listening") {
       setActiveSlide(2);
       setStage("bridging");
     }
@@ -332,13 +278,6 @@ export const AppToAppBridge: React.FC = () => {
         .hai-bridge-root [role="button"] {
           cursor: none !important;
         }
-        @keyframes haiEdgeSweep {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-        .hai-edge-aura {
-          animation: haiEdgeSweep 6s linear infinite;
-        }
       `}</style>
 
       <div
@@ -354,88 +293,66 @@ export const AppToAppBridge: React.FC = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="fixed left-4 top-3 z-50 rounded-full border border-white/50 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#1F1A14] shadow-sm backdrop-blur-md transition-opacity hover:opacity-90"
+            className="fixed left-4 top-3 z-50 rounded-full border border-white/50 bg-white/85 px-3 py-1 text-[11px] font-semibold text-[#1F1A14] shadow-sm backdrop-blur-md transition-opacity hover:opacity-90"
           >
             Reset
           </button>
         )}
 
         {/* ============================================================
-            WINDOW 1 — Enigma M3 — Archival Plate (Fits image height, no 100%)
+            WINDOW 1 — Enigma M3 — Archival Plate (Always stays visible)
            ============================================================ */}
-        <AnimatePresence>
-          {stage !== "landed" && (
-            <motion.div
-              drag
-              dragControls={viewerDrag}
-              dragListener={false}
-              dragMomentum={false}
-              dragConstraints={desktopRef}
-              onPointerDown={() => setActiveZ("viewer")}
-              initial={{ x: 24, y: 112, opacity: 1 }}
-              exit={{ opacity: 0, scale: 0.96, x: -28 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-              style={{ zIndex: activeZ === "viewer" ? 30 : 20 }}
-              className="absolute flex w-[540px] flex-col overflow-hidden rounded-[10px] border border-black/25 bg-[#23201D] shadow-[0_28px_68px_-16px_rgba(10,16,28,0.55),0_4px_14px_-4px_rgba(0,0,0,0.2)]"
-            >
-              {/* Title Bar (no 100% pill) */}
-              <div
-                onPointerDown={(e) => {
-                  setActiveZ("viewer");
-                  viewerDrag.start(e);
-                }}
-                className="flex h-9 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#2B2723] pl-3.5"
-              >
-                <div className="flex items-center gap-2.5 text-[12px] font-medium text-[#EFEAE0]">
-                  <PhotoViewerIcon />
-                  <span>Enigma M3 — Archival Plate</span>
-                </div>
-                <WinControls dark />
-              </div>
+        <motion.div
+          drag
+          dragControls={viewerDrag}
+          dragListener={false}
+          dragMomentum={false}
+          dragConstraints={desktopRef}
+          onPointerDown={() => setActiveZ("viewer")}
+          initial={{ x: 24, y: 108 }}
+          style={{ zIndex: activeZ === "viewer" ? 30 : 20 }}
+          className="absolute flex w-[540px] flex-col overflow-hidden rounded-[10px] border border-black/25 bg-[#23201D] shadow-[0_28px_68px_-16px_rgba(10,16,28,0.55),0_4px_14px_-4px_rgba(0,0,0,0.2)]"
+        >
+          <div
+            onPointerDown={(e) => {
+              setActiveZ("viewer");
+              viewerDrag.start(e);
+            }}
+            className="flex h-9 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#2B2723] pl-3.5"
+          >
+            <div className="flex items-center gap-2.5 text-[12px] font-medium text-[#EFEAE0]">
+              <PhotoViewerIcon />
+              <span>Enigma M3 — Archival Plate</span>
+            </div>
+            <WinControls dark />
+          </div>
 
-              {/* Photo Surface tightly fitted to source-image.png */}
-              <div className="relative bg-[#23201D] p-3">
-                <div className="relative overflow-hidden rounded-lg bg-[#1C1A17] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]">
-                  <img
-                    src={ASSETS.sourceImage}
-                    alt="Enigma M3 Archival Plate"
-                    draggable={false}
-                    className={`block h-auto w-full object-contain transition-opacity duration-300 ${
-                      isSourceLocked ? "opacity-85" : "opacity-100"
-                    }`}
-                  />
+          <div className="relative bg-[#23201D] p-3">
+            <div className="relative overflow-hidden rounded-lg bg-[#1C1A17] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]">
+              <img
+                src={ASSETS.sourceImage}
+                alt="Enigma M3 Archival Plate"
+                draggable={false}
+                className={`block h-auto w-full object-contain transition-opacity duration-300 ${
+                  isSourceLocked ? "opacity-85" : "opacity-100"
+                }`}
+              />
 
-                  {/* Interactive selection region over rotor assembly & lampboard */}
-                  <motion.button
-                    type="button"
-                    onClick={handleSelectRegion}
-                    aria-label="Select rotor assembly and lampboard"
-                    whileHover={{
-                      opacity: 1,
-                      boxShadow:
-                        "0 0 0 2px rgba(201,168,106,0.9), 0 0 26px 4px rgba(127,178,255,0.45)",
-                    }}
-                    animate={
-                      isSourceLocked
-                        ? {
-                            opacity: 1,
-                            scale: 1.015,
-                            boxShadow:
-                              "0 0 0 2px #7FB2FF, 0 0 30px 6px rgba(127,178,255,0.55)",
-                          }
-                        : { opacity: 0.01, scale: 1 }
-                    }
-                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                    className="absolute left-[14%] right-[14%] top-[18%] h-[42%] rounded-xl border border-white/40 bg-[#CADCF9]/[0.06]"
-                  />
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              {/* Reusable FocusLasso over rotor assembly & lampboard */}
+              <FocusLasso
+                active={isSourceLocked}
+                listening={isInitialListening}
+                label="Select rotor assembly and lampboard"
+                onClick={handleSelectRegion}
+                radius={10}
+                className="left-[14%] right-[14%] top-[18%] h-[42%]"
+              />
+            </div>
+          </div>
+        </motion.div>
 
         {/* ============================================================
-            WINDOW 3 — Official Windows PowerPoint UI + Exhibit Slide Format
+            WINDOW 3 — Official Windows PowerPoint UI (Always stays visible)
            ============================================================ */}
         <motion.div
           drag
@@ -484,7 +401,7 @@ export const AppToAppBridge: React.FC = () => {
             </div>
           </div>
 
-          {/* Official PowerPoint Ribbon Tabs + Comments & Share ▾ */}
+          {/* Official Ribbon Tabs + Comments & Share ▾ */}
           <div className="flex h-9 shrink-0 items-center justify-between border-b border-black/[0.07] bg-[#F8F8F8] px-3 text-[11px]">
             <div className="flex items-center gap-3.5 text-[#374151]">
               {RIBBON_TABS.map((tab) => {
@@ -548,7 +465,6 @@ export const AppToAppBridge: React.FC = () => {
 
           {/* Main Deck Workspace */}
           <div className="flex min-h-0 flex-1 bg-[#EAEBED]">
-            {/* Left Thumbnail Strip */}
             <aside className="flex w-[144px] shrink-0 flex-col gap-3.5 border-r border-black/[0.07] bg-[#F3F3F3] p-3">
               {[1, 2, 3].map((num) => {
                 const active = num === activeSlide;
@@ -576,7 +492,7 @@ export const AppToAppBridge: React.FC = () => {
               })}
             </aside>
 
-            {/* Redesigned Editorial Exhibit Slide (Top Header Band + Numbered 2-Col Grid) */}
+            {/* Editorial Exhibit Slide 2 */}
             <div className="flex flex-1 items-center justify-center p-6">
               <div
                 className={`relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden rounded-[6px] border border-black/10 p-7 shadow-[0_22px_52px_-16px_rgba(12,24,48,0.25)] transition-colors duration-300 ${
@@ -585,7 +501,6 @@ export const AppToAppBridge: React.FC = () => {
                     : "bg-[#FAF8F4] text-[#1F1A14]"
                 }`}
               >
-                {/* Top Full-Width Header Band */}
                 <div className="border-b border-[#8C6D3F]/25 pb-3.5">
                   <div className="flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#8C6D3F]">
                     <span>History of Cryptography · 1939–1945</span>
@@ -601,18 +516,12 @@ export const AppToAppBridge: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Main 2-Column Body: Numbered Annotations + Framed Diagram Slot */}
                 <div className="my-4 grid flex-1 grid-cols-[0.95fr_1.05fr] gap-6">
-                  {/* Left: Numbered Editorial Specifications */}
                   <div className="flex flex-col justify-between divide-y divide-[#8C6D3F]/15">
                     <div className="flex gap-3 py-2 first:pt-0">
-                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">
-                        01
-                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">01</span>
                       <div>
-                        <div className="text-[11px] font-semibold text-[#1F1A14]">
-                          Keyboard Input
-                        </div>
+                        <div className="text-[11px] font-semibold text-[#1F1A14]">Keyboard Input</div>
                         <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#4E4438]">
                           Pressing a key sends an electrical current straight into the entry wheel.
                         </p>
@@ -620,13 +529,9 @@ export const AppToAppBridge: React.FC = () => {
                     </div>
 
                     <div className="flex gap-3 py-2">
-                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">
-                        02
-                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">02</span>
                       <div>
-                        <div className="text-[11px] font-semibold text-[#1F1A14]">
-                          Three-Rotor Scrambling
-                        </div>
+                        <div className="text-[11px] font-semibold text-[#1F1A14]">Three-Rotor Scrambling</div>
                         <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#4E4438]">
                           Each wheel rotates on every press, constantly remapping the wiring path.
                         </p>
@@ -634,13 +539,9 @@ export const AppToAppBridge: React.FC = () => {
                     </div>
 
                     <div className="flex gap-3 py-2 last:pb-0">
-                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">
-                        03
-                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[#8C6D3F]">03</span>
                       <div>
-                        <div className="text-[11px] font-semibold text-[#1F1A14]">
-                          Reflector Return
-                        </div>
+                        <div className="text-[11px] font-semibold text-[#1F1A14]">Reflector Return</div>
                         <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#4E4438]">
                           The signal loops back through the rotors to illuminate a different cipher lamp.
                         </p>
@@ -654,11 +555,11 @@ export const AppToAppBridge: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Right: Framed Exhibit Drop Zone / Landed Diagram */}
+                  {/* Target Slot (Copy & Paste Landing Zone) */}
                   <motion.div
                     onClick={handlePlaceOnSlide}
                     whileHover={
-                      stage === "chart_selected_listening"
+                      isPlacementListening
                         ? {
                             borderColor: "#8C6D3F",
                             backgroundColor: "rgba(181, 148, 91, 0.14)",
@@ -683,12 +584,9 @@ export const AppToAppBridge: React.FC = () => {
                       </span>
                     ) : (
                       <motion.div
-                        layoutId="bridged-diagram"
-                        transition={{
-                          type: "spring",
-                          stiffness: 240,
-                          damping: 26,
-                        }}
+                        initial={{ opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ type: "spring", stiffness: 260, damping: 24 }}
                         className="flex h-full w-full flex-col justify-between rounded-md bg-white p-2.5 shadow-[0_8px_22px_-10px_rgba(31,26,20,0.18)]"
                       >
                         <div className="flex items-center justify-between text-[9.5px] font-semibold text-[#1F1A14]">
@@ -713,12 +611,9 @@ export const AppToAppBridge: React.FC = () => {
                   </motion.div>
                 </div>
 
-                {/* Slide Footer */}
                 <div className="flex items-center justify-between border-t border-[#8C6D3F]/20 pt-2.5 text-[9.5px] text-[#7A6F5E]">
                   <span>History Seminar · Archival Study</span>
-                  <span className="tabular-nums font-medium text-[#3F352A]">
-                    2 / 3
-                  </span>
+                  <span className="tabular-nums font-medium text-[#3F352A]">2 / 3</span>
                 </div>
               </div>
             </div>
@@ -747,7 +642,8 @@ export const AppToAppBridge: React.FC = () => {
         </motion.div>
 
         {/* ============================================================
-            WINDOW 2 — True Glassmorphic Draggable Index OS Modal
+            WINDOW 2 — Solid Draggable OS-AI ("Index") Modal + VoiceLens
+            (#F9FAFB bg, 3px solid #F5F5F5 border, border-radius: 36px)
            ============================================================ */}
         <AnimatePresence>
           {stage !== "idle" && (
@@ -758,223 +654,175 @@ export const AppToAppBridge: React.FC = () => {
               dragMomentum={false}
               dragConstraints={desktopRef}
               onPointerDown={() => setActiveZ("index")}
-              initial={{ x: isModalExpanded ? 40 : 200, y: isModalExpanded ? 150 : 668 }}
+              initial={{ x: isModalExpanded ? 64 : 112, y: isModalExpanded ? 116 : 620 }}
               style={{ zIndex: activeZ === "index" ? 40 : 35 }}
               className="fixed left-0 top-0"
             >
-              {/* Layer 1 — Ambient Outer Halo */}
               <motion.div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 rounded-[36px]"
-                style={{
-                  background:
-                    "radial-gradient(circle, #C9E0FF 0%, #7FB2FF 45%, transparent 72%)",
-                  filter: "blur(42px)",
-                }}
-                animate={
-                  isVoiceActive
-                    ? { opacity: [0.35, 0.65, 0.35], scale: [1, 1.04, 1] }
-                    : { opacity: 0, scale: 1 }
-                }
-                transition={
-                  isVoiceActive
-                    ? { repeat: Infinity, duration: 1.8, ease: "easeInOut" }
-                    : { duration: 0.35 }
-                }
-              />
-
-              {/* True Glassmorphic Shell (translucent + saturated blur + specular border) */}
-              <motion.div
-                layoutId="index-modal-shell"
+                layoutId="index-os-modal"
                 transition={{ type: "spring", stiffness: 280, damping: 28 }}
-                className="relative overflow-hidden"
+                className="overflow-hidden shadow-[0_24px_60px_-14px_rgba(15,23,42,0.22)]"
                 style={{
-                  width: isModalExpanded ? 400 : 184,
-                  height: isModalExpanded ? 520 : 52,
-                  borderRadius: isModalExpanded ? 22 : 9999,
-                  backgroundColor: "rgba(255, 255, 255, 0.48)",
-                  backdropFilter: "blur(36px) saturate(180%)",
-                  WebkitBackdropFilter: "blur(36px) saturate(180%)",
-                  border: "1px solid rgba(255, 255, 255, 0.65)",
-                  boxShadow:
-                    "0 28px 64px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.35)",
+                  width: isModalExpanded ? 420 : 360,
+                  borderRadius: isModalExpanded ? 36 : 9999,
+                  backgroundColor: "#F9FAFB",
+                  border: "3px solid #F5F5F5",
                 }}
               >
-                {/* Layer 2 — Inner Edge Aura */}
-                {(stage === "generating" || isVoiceActive) && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 overflow-hidden"
-                    style={{
-                      borderRadius: isModalExpanded ? 22 : 9999,
-                      padding: "1.75px",
-                      WebkitMask:
-                        "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                      WebkitMaskComposite: "xor",
-                      maskComposite: "exclude",
-                    }}
-                  >
-                    <div
-                      className="hai-edge-aura absolute left-[-50%] top-[-50%] h-[200%] w-[200%]"
-                      style={{
-                        background:
-                          "conic-gradient(from 0deg, #C9E0FF, #7FB2FF, #2F5FC4, #C9E0FF)",
-                      }}
+                {/* Pre-Expand Compact VoiceLens Pill */}
+                {!isModalExpanded && (
+                  <div className="p-1">
+                    <VoiceLens
+                      listening={isInitialListening}
+                      transcript={
+                        isInitialListening
+                          ? "Explain how the Enigma M3 rotors and lampboard route the electrical signal path for my archival slide"
+                          : ""
+                      }
+                      placeholder="Speak about selected region..."
+                      onClick={handleCommitInitialVoice}
                     />
                   </div>
                 )}
 
-                {/* Minimal Listening Orb */}
-                {!isModalExpanded && (
-                  <motion.button
-                    type="button"
-                    initial={{ y: 12, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.24, ease: "easeOut" }}
-                    onClick={handleCommitVoice}
-                    className="flex h-full w-full items-center justify-center px-4"
-                    aria-label="Voice input"
-                  >
-                    <Waveform15 active={stage === "listening_intent"} />
-                  </motion.button>
-                )}
-
-                {/* Expanded Glassmorphic Draggable Index Modal */}
+                {/* Expanded Solid OS-AI Modal */}
                 {isModalExpanded && (
-                  <div className="flex h-full flex-col justify-between p-5">
-                    <div className="flex flex-col gap-3.5">
-                      {/* Header (Drag Handle) */}
-                      <div
-                        onPointerDown={(e) => {
-                          setActiveZ("index");
-                          indexDrag.start(e);
-                        }}
-                        className="flex items-center justify-between pb-1"
-                      >
-                        <span className="text-[14px] font-semibold tracking-[-0.01em] text-[#0F172A]">
-                          Index
-                        </span>
-                        <div className="flex items-center gap-1.5 text-[#334155]">
-                          <button type="button" title="History" className="rounded-md p-1 hover:bg-white/40">
-                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                              <circle cx="8" cy="8" r="6" />
-                              <path d="M8 4.8V8l2.2 1.4" />
-                            </svg>
-                          </button>
-                          <button type="button" title="Expand" className="rounded-md p-1 hover:bg-white/40">
-                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                              <path d="M9.5 3H13v3.5M6.5 13H3V9.5M13 3l-4 4M3 13l4-4" />
-                            </svg>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleReset}
-                            title="Close"
-                            className="rounded-md p-1 hover:bg-white/40"
-                          >
-                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                              <path d="M4 4l8 8M12 4l-8 8" />
-                            </svg>
-                          </button>
-                        </div>
+                  <div className="flex flex-col gap-3.5 p-5">
+                    {/* Header (Drag Handle) */}
+                    <div
+                      onPointerDown={(e) => {
+                        setActiveZ("index");
+                        indexDrag.start(e);
+                      }}
+                      className="flex items-center justify-between"
+                    >
+                      <span className="text-[15px] font-semibold tracking-[-0.01em] text-[#121212]">
+                        Index
+                      </span>
+                      <div className="flex items-center gap-1.5 text-[#525252]">
+                        <button type="button" title="History" className="rounded-md p-1 hover:bg-black/5">
+                          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                            <circle cx="8" cy="8" r="6" />
+                            <path d="M8 4.8V8l2.2 1.4" />
+                          </svg>
+                        </button>
+                        <button type="button" title="Expand" className="rounded-md p-1 hover:bg-black/5">
+                          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                            <path d="M9.5 3H13v3.5M6.5 13H3V9.5M13 3l-4 4M3 13l4-4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleReset}
+                          title="Close"
+                          className="rounded-md p-1 hover:bg-black/5"
+                        >
+                          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                            <path d="M4 4l8 8M12 4l-8 8" />
+                          </svg>
+                        </button>
                       </div>
+                    </div>
 
-                      <div className="text-[11px] font-medium text-[#334155]">
-                        Enigma M3 — Archival Plate · Rotor assembly & lampboard
+                    {/* Locked Source Reference */}
+                    <div className="rounded-2xl bg-[#F2F2F2] px-3.5 py-2 text-[11.5px] font-medium text-[#212121]">
+                      Enigma M3 — Archival Plate · Rotor assembly & lampboard
+                    </div>
+
+                    {/* Generating Step Label */}
+                    {stage === "generating" && (
+                      <div className="text-[11px] font-medium text-[#2F5FC4]">
+                        {GENERATING_STEPS[stepIndex]}
                       </div>
+                    )}
 
-                      {stage === "generating" && (
-                        <div className="text-[11px] font-medium text-[#1D4ED8]">
-                          {GENERATING_STEPS[stepIndex]}
-                        </div>
-                      )}
+                    {/* Output Card: Image + Text */}
+                    <div className="space-y-3 rounded-2xl border border-[#EDEDED] bg-[#F2F2F2]/70 p-3">
+                      <div className="relative h-[196px] w-full overflow-hidden rounded-xl bg-white">
+                        <GeneratingImage
+                          generating={stage === "generating"}
+                          src={ASSETS.generatedImage}
+                          alt="Enigma Signal Path"
+                          className="h-full w-full rounded-xl"
+                          style={{ aspectRatio: "16 / 9" }}
+                        />
 
-                      {/* 16:9 Image Slot reusing universal GeneratingImage */}
-                      <div className="relative h-[198px] w-full overflow-hidden rounded-xl border border-white/60 shadow-sm">
-                        {!isDiagramOnSlide ? (
-                          <motion.div
-                            layoutId="bridged-diagram"
+                        {stage !== "generating" && (
+                          <FocusLasso
+                            active={isPlacementListening}
+                            listening={isPlacementListening}
+                            label="Select generated Enigma diagram"
                             onClick={handleSelectDiagram}
-                            animate={
-                              stage === "chart_selected_listening"
-                                ? {
-                                    scale: 1.015,
-                                    boxShadow:
-                                      "0 0 0 2px #2F5FC4, 0 0 0 5px rgba(127,178,255,0.45), 0 14px 28px -8px rgba(47,95,196,0.28)",
-                                  }
-                                : { scale: 1 }
-                            }
-                            transition={{
-                              type: "spring",
-                              stiffness: 320,
-                              damping: 26,
-                            }}
-                            className="h-full w-full overflow-hidden rounded-xl"
-                          >
-                            <GeneratingImage
-                              generating={stage === "generating"}
-                              src={ASSETS.generatedImage}
-                              alt="Enigma Signal Path"
-                              className="h-full w-full rounded-xl"
-                              style={{ aspectRatio: "16 / 9" }}
-                            />
-                          </motion.div>
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center rounded-xl bg-white/50 text-[10.5px] font-medium text-[#334155]">
-                            Placed on Slide 2
-                          </div>
+                            radius={8}
+                            className="inset-0"
+                          />
                         )}
                       </div>
 
-                      {/* Output bullets & steering chips */}
-                      {stage !== "generating" && (
-                        <div className="space-y-2.5">
-                          <ul className="space-y-1 text-[11px] leading-snug text-[#1E293B]">
+                      {/* Text Generating State vs Resolved Archival Summary */}
+                      {stage === "generating" ? (
+                        <div className="space-y-1.5 px-1">
+                          <div className="h-2.5 w-3/4 animate-pulse rounded bg-[#E2E2E2]" />
+                          <div className="h-2.5 w-full animate-pulse rounded bg-[#E8E8E8]" />
+                          <div className="h-2.5 w-2/3 animate-pulse rounded bg-[#EDEDED]" />
+                        </div>
+                      ) : (
+                        <div className="space-y-1 px-1">
+                          <div className="text-[11.5px] font-semibold text-[#121212]">
+                            Enigma Signal Path
+                          </div>
+                          <ul className="space-y-1 text-[11px] leading-snug text-[#212121]">
                             <li>
-                              • Three brass rotors step on each press, remapping the wiring path.
+                              • Three brass rotors step on every keypress, constantly remapping the internal wiring.
                             </li>
                             <li>
-                              • The reflector returns current to light a cipher lamp.
+                              • The reflector returns current back through the rotors to illuminate a cipher lamp.
                             </li>
                           </ul>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {(["Simplify Diagram", "Add Keypress Flow", "Sepia Slide"] as SteeringChip[]).map(
-                              (chip) => {
-                                const active = activeChip === chip;
-                                return (
-                                  <button
-                                    key={chip}
-                                    type="button"
-                                    onClick={() => setActiveChip(active ? null : chip)}
-                                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium transition-colors ${
-                                      active
-                                        ? "border-[#0F2D66] bg-[#0F2D66] text-white"
-                                        : "border-white/70 bg-white/55 text-[#0F2D66] hover:bg-white/80"
-                                    }`}
-                                  >
-                                    {chip}
-                                  </button>
-                                );
-                              }
-                            )}
-                          </div>
                         </div>
                       )}
                     </div>
 
-                    {/* Glassy Bottom Ask-to-Refine / Mic Bar */}
-                    <div
-                      className="flex h-[52px] shrink-0 items-center justify-between rounded-full border border-white/75 bg-white/75 px-4 backdrop-blur-md"
-                      style={{
-                        boxShadow: "0 8px 24px rgba(47, 95, 196, 0.14)",
+                    {/* Steering Chips */}
+                    {stage !== "generating" && (
+                      <div className="flex flex-wrap items-center justify-center gap-1.5">
+                        {(["Simplify Diagram", "Add Keypress Flow", "Sepia Slide"] as SteeringChip[]).map(
+                          (chip) => {
+                            const active = activeChip === chip;
+                            return (
+                              <button
+                                key={chip}
+                                type="button"
+                                onClick={() => setActiveChip(active ? null : chip)}
+                                className={`rounded-lg border px-2.5 py-1 text-[10.5px] font-medium transition-colors ${
+                                  active
+                                    ? "border-[#2F5FC4] bg-[#A5C8F7]/30 text-[#0F2D66]"
+                                    : "border-[#E2E2E2] bg-white text-[#212121] hover:bg-[#F5F5F5]"
+                                }`}
+                              >
+                                {chip}
+                              </button>
+                            );
+                          }
+                        )}
+                      </div>
+                    )}
+
+                    {/* Bottom Reusable VoiceLens Input Bar */}
+                    <VoiceLens
+                      listening={isPlacementListening}
+                      transcript={
+                        isPlacementListening
+                          ? "Place this Enigma diagram right here on the slide"
+                          : ""
+                      }
+                      placeholder="Ask a follow-up or refine..."
+                      onClick={() => {
+                        if (stage === "output_ready") {
+                          setStage("diagram_selected_listening");
+                        }
                       }}
-                    >
-                      <span className="truncate pr-2 text-[12px] font-medium text-[#475569]">
-                        Ask a follow-up or refine...
-                      </span>
-                      <Waveform15 active={isVoiceActive} />
-                    </div>
+                    />
                   </div>
                 )}
               </motion.div>
