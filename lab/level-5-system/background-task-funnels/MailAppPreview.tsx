@@ -25,22 +25,27 @@ export const MailAppPreview: React.FC<MailAppPreviewProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.97 }}
+      initial={{ opacity: 0, y: 18, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.97 }}
-      transition={{ type: "spring", stiffness: 300, damping: 28 }}
-      className="flex w-[560px] flex-col overflow-hidden rounded-xl border border-black/15 bg-white shadow-[0_28px_64px_-16px_rgba(15,23,42,0.32)]"
+      transition={{ type: "spring", stiffness: 290, damping: 28 }}
+      className="flex h-[680px] w-[760px] flex-col overflow-hidden rounded-2xl border border-black/15 bg-white shadow-[0_32px_72px_-16px_rgba(15,23,42,0.38)]"
     >
-      {/* Window Bar */}
-      <div className="flex h-10 items-center justify-between border-b border-black/[0.06] bg-[#F8FAFC] px-3.5">
-        <div className="flex items-center gap-2 text-[12px] font-semibold text-[#0F172A]">
-          <MailAppIcon size={18} needsChoice={needsChoice} />
-          <span>Mail · Draft Hold Request</span>
+      {/* Gmail Header */}
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.07] bg-[#F6F8FC] px-4">
+        <div className="flex items-center gap-2.5 text-[13px] font-semibold text-[#1F1F1F]">
+          <MailAppIcon size={19} needsChoice={needsChoice} />
+          <span>Gmail</span>
         </div>
+
+        <div className="hidden h-7 w-64 items-center rounded-full bg-[#EAF1FB] px-3 text-[11px] text-[#444746] md:flex">
+          Search mail
+        </div>
+
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md px-2 py-0.5 text-[11px] font-medium text-[#64748B] hover:bg-black/5"
+          className="rounded-md px-2 py-1 text-[11px] font-medium text-[#5F6368] hover:bg-black/5"
         >
           Close
         </button>
@@ -48,7 +53,7 @@ export const MailAppPreview: React.FC<MailAppPreviewProps> = ({
 
       {/* Pause Gate / Sent Banner */}
       <div
-        className={`flex items-center justify-between border-b px-4 py-2.5 text-[11px] font-medium ${
+        className={`flex shrink-0 items-center justify-between border-b px-4 py-2 text-[11px] font-medium ${
           needsChoice
             ? "border-[#BA7517]/20 bg-[#FDF3E3] text-[#9A5F10]"
             : "border-[#1E6A43]/15 bg-[#EAF4EE] text-[#1E6A43]"
@@ -56,50 +61,90 @@ export const MailAppPreview: React.FC<MailAppPreviewProps> = ({
       >
         <span>
           {needsChoice
-            ? "Agent Decision / Pause Gate: 2 editions match — waiting for your pick before sending."
+            ? "Agent Decision / Pause Gate: Found 2 editions matching \"Kaye's 1918 survey\" — waiting for your pick."
             : `Updated draft → Sent hold request (£${choice} edition) to Adelphi Books.`}
         </span>
       </div>
 
-      {/* Email Headers */}
-      <div className="divide-y divide-black/[0.06] border-b border-black/[0.06] px-5 text-[11.5px]">
-        <div className="flex gap-2 py-2">
-          <span className="w-14 text-[#64748B]">To</span>
-          <span className="font-medium text-[#0F172A]">orders@adelphibooks.co.uk</span>
-        </div>
-        <div className="flex gap-2 py-2">
-          <span className="w-14 text-[#64748B]">Subject</span>
-          <span className="font-medium text-[#0F172A]">
-            Hold Request — Kaye (1918) Survey
-          </span>
-        </div>
-      </div>
-
-      {/* Draft Body */}
-      <div className="space-y-4 p-5">
-        <p className="rounded-lg border border-black/[0.06] bg-[#FAFBFD] p-3.5 text-[12.5px] leading-relaxed text-[#1E293B]">
-          {draftBody}
-        </p>
-
-        {/* Inline Choice Picker inside preview */}
-        {needsChoice && (
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onSelectChoice("85")}
-              className="flex-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[11.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
-            >
-              Hold £85 Reading Copy
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectChoice("110")}
-              className="flex-1 rounded-lg bg-[#2F5FC4] px-3 py-2 text-[11.5px] font-semibold text-white hover:opacity-95"
-            >
-              Hold £110 Clean Plates ★
-            </button>
+      {/* Gmail Body */}
+      <div className="flex min-h-0 flex-1">
+        {/* Left Rail */}
+        <aside className="flex w-[164px] shrink-0 flex-col gap-1 border-r border-black/[0.06] bg-[#F6F8FC] p-3 text-[11.5px] text-[#444746]">
+          <div className="mb-2 inline-flex w-fit items-center rounded-xl bg-[#C2E7FF] px-4 py-2 text-[11.5px] font-semibold text-[#001D35]">
+            Compose
           </div>
-        )}
+          <div className="rounded-full bg-[#D3E3FD] px-3 py-1.5 font-semibold text-[#041E49]">
+            Inbox
+          </div>
+          <div className="rounded-full px-3 py-1.5">Starred</div>
+          <div className="rounded-full px-3 py-1.5">Sent</div>
+          <div className="rounded-full px-3 py-1.5">Drafts</div>
+        </aside>
+
+        {/* Thread & Live Compose Area */}
+        <div className="flex flex-1 flex-col justify-between overflow-hidden bg-white p-6">
+          <div className="space-y-4">
+            {/* Incoming Thread Message */}
+            <div className="rounded-xl border border-black/[0.07] bg-[#F8FAFC] p-4">
+              <div className="flex items-center justify-between text-[11.5px]">
+                <span className="font-semibold text-[#1F1F1F]">
+                  Adelphi Rare Books {"<orders@adelphibooks.co.uk>"}Adelphi Rare Books {"<orders@adelphibooks.co.uk>"}
+                </span>
+                <span className="text-[10.5px] text-[#5F6368]">10:42 AM</span>
+              </div>
+              <p className="mt-2 text-[12px] leading-relaxed text-[#3C4043]">
+                Hello — we currently have two copies of Kaye's 1918 survey in stock: a{" "}
+                <strong>£85 reading copy</strong> (minor tear on folding diagram) and a{" "}
+                <strong>£110 clean-plates copy</strong>. Let us know which you'd like us to hold for Lay.
+              </p>
+            </div>
+
+            {/* Live AI Reply Composer */}
+            <div className="overflow-hidden rounded-xl border border-black/10 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)]">
+              <div className="border-b border-black/[0.06] bg-[#F2F6FC] px-4 py-2 text-[11.5px] font-semibold text-[#1F1F1F]">
+                Hold Request — Kaye (1918) Survey
+              </div>
+              <div className="divide-y divide-black/[0.06] px-4 text-[11.5px]">
+                <div className="flex gap-2 py-2">
+                  <span className="w-12 text-[#5F6368]">To</span>
+                  <span className="font-medium text-[#1F1F1F]">orders@adelphibooks.co.uk</span>
+                </div>
+                <div className="py-3.5 text-[12.5px] leading-relaxed text-[#202124]">
+                  {draftBody}
+                </div>
+              </div>
+
+              {/* Action Bar */}
+              <div className="flex items-center justify-between border-t border-black/[0.06] bg-[#FAFBFD] px-4 py-3">
+                {needsChoice ? (
+                  <div className="flex w-full items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onSelectChoice("85")}
+                      className="flex-1 rounded-full border border-[#DADCE0] bg-white px-4 py-1.5 text-[11.5px] font-semibold text-[#1F1F1F] hover:bg-[#F1F3F4]"
+                    >
+                      Hold £85 · Reading Copy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectChoice("110")}
+                      className="flex-1 rounded-full bg-[#0B57D0] px-4 py-1.5 text-[11.5px] font-semibold text-white hover:opacity-95"
+                    >
+                      Hold £110 · Clean Plates ★
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex w-full items-center justify-between text-[11.5px]">
+                    <span className="font-semibold text-[#1E6A43]">
+                      ✓ Sent to orders@adelphibooks.co.uk
+                    </span>
+                    <span className="text-[#5F6368]">Just now</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </motion.div>
   );

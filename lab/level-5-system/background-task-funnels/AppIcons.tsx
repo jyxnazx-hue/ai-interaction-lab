@@ -3,7 +3,7 @@ import React from "react";
 export const CalendarAppIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <rect x="2" y="3" width="20" height="19" rx="5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.2" />
-    <path d="M2 8C2 5.23858 4.23858 3 7 3H17C19.7614 3 22 5.23858 22 8V8.5H2V8Z" fill="#EA4335" />
+    <path d="M2 8C2 5.23858 4.23858 3 7 3H17C19.7614 3 22 5.23858 22 8V8.5H2V8Z" fill="#FF3B30" />
     <rect x="6.5" y="1.5" width="2" height="3.2" rx="1" fill="#334155" />
     <rect x="15.5" y="1.5" width="2" height="3.2" rx="1" fill="#334155" />
     <text
@@ -43,20 +43,9 @@ export const MailAppIcon: React.FC<{ size?: number; needsChoice?: boolean }> = (
 }) => (
   <div className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <defs>
-        <linearGradient id="mail-grad" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60A5FA" />
-          <stop offset="100%" stopColor="#2563EB" />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="4" width="20" height="16" rx="4.5" fill="url(#mail-grad)" />
-      <path
-        d="M3.5 6.5L11.2 12.2C11.68 12.55 12.32 12.55 12.8 12.2L20.5 6.5"
-        stroke="#FFFFFF"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <rect x="2" y="4" width="20" height="16" rx="4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
+      <path d="M2.5 7.5L12 13.8L21.5 7.5" stroke="#EA4335" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 7.5V18C3 19.1 3.9 20 5 20H19C20.1 20 21 19.1 21 18V7.5" stroke="#4285F4" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
     {needsChoice && (
       <span
