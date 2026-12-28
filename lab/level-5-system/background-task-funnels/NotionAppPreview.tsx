@@ -1,407 +1,102 @@
-import React from "react";
-import { motion as framerMotion } from "framer-motion";
-import {
-  FileText,
-  BookOpen,
-  Quotes,
-  CheckCircle,
-  Hash,
-  FolderOpen,
-} from "@phosphor-icons/react";
-import {
-  HAIState,
-  colors,
-  haiGradient,
-  motion,
-  radius,
-  space,
-} from "../../../tokens";
-import { HAICursor } from "../../../components/shared/HAICursor";
-import { ReferenceChip } from "../../../components/shared/ReferenceChip";
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { NotionAppIcon } from "./AppIcons";
 
-export interface NotionAppPreviewProps {
-  /** Normalized tick 0..100 for Notion task */
-  tick: number;
-  haiState: HAIState;
-}
-
-const QUOTES = [
-  {
-    page: "p. 114",
-    section: "Part I · The Body",
-    text: "The body is our general medium for having a world; spatiality is not a geometric container but an enacted field of action.",
-  },
-  {
-    page: "p. 129",
-    section: "Part I · Habit & Instruments",
-    text: "A tool ceases to be an external object once habit incorporates it into the reach of our perceptual field.",
-  },
-  {
-    page: "p. 142",
-    section: "Part II · Attention",
-    text: "Attention does not merely illuminate pre-existing data; it structures the figure against an indeterminate ground.",
-  },
+const STEPS = [
+  "Reading Ch3_Highlights.pdf (12 highlights, 3 margin notes)",
+  "Matching against existing Notion workspace...",
+  "Agent Decision: Filtered out 2 duplicate quotes already filed under Week 6 Notes.",
+  "Streaming structured bullets under 3 section headings...",
 ];
 
-export const NotionAppPreview: React.FC<NotionAppPreviewProps> = ({
-  tick,
-  haiState,
-}) => {
-  // 0..16: Navigating sidebar & opening Chapter 3 page
-  // 17..43: Typing quote 1 of 3
-  // 44..70: Typing quote 2 of 3
-  // 71..94: Typing quote 3 of 3
-  // 95..100: Saved & committed
-  const isNavigating = tick < 17;
-  const completedCount =
-    tick < 44 ? 0 : tick < 71 ? 1 : tick < 95 ? 2 : 3;
+const SECTIONS = [
+  { title: "Core Thesis", meta: "4 highlights + 1 margin note" },
+  { title: "Counter-Arguments", meta: "5 highlights + 1 margin note" },
+  { title: "Exam References", meta: "3 highlights + 1 margin note" },
+];
 
-  const activeIdx = Math.min(2, completedCount);
-  const blockStart = activeIdx === 0 ? 17 : activeIdx === 1 ? 44 : 71;
-  const blockDuration = 24;
-  const charRatio = Math.max(
-    0,
-    Math.min(1, (tick - blockStart) / blockDuration)
-  );
-  const activeTypedText =
-    completedCount < 3 && !isNavigating
-      ? QUOTES[activeIdx].text.slice(
-          0,
-          Math.floor(QUOTES[activeIdx].text.length * charRatio)
-        )
-      : "";
+export const NotionAppPreview: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const [step, setStep] = useState(0);
 
-  let cursorX = 110;
-  let cursorY = 185;
-  let cursorLabel = "Opening Philosophy Ch. 3";
-  if (!isNavigating && completedCount < 3) {
-    cursorX = 340 + Math.round(charRatio * 180);
-    cursorY = completedCount === 0 ? 318 : completedCount === 1 ? 426 : 532;
-    cursorLabel = `Typing quote ${completedCount + 1} of 3`;
-  }
+  useEffect(() => {
+    const timers = [
+      window.setTimeout(() => setStep(1), 650),
+      window.setTimeout(() => setStep(2), 1350),
+      window.setTimeout(() => setStep(3), 2100),
+    ];
+    return () => timers.forEach(window.clearTimeout);
+  }, []);
 
   return (
-    <div
-      data-hai-surface="light"
-      data-hai-state={haiState}
-      className="relative flex h-full w-full overflow-hidden"
-      style={{
-        backgroundColor: colors.surface.light.surface1,
-        color: colors.surface.light.textPrimary,
-      }}
+    <motion.div
+      initial={{ opacity: 0, y: 16, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 12, scale: 0.97 }}
+      transition={{ type: "spring", stiffness: 300, damping: 28 }}
+      className="flex w-[560px] flex-col overflow-hidden rounded-xl border border-black/15 bg-white shadow-[0_28px_64px_-16px_rgba(15,23,42,0.32)]"
     >
-      {/* Live Agent Cursor */}
-      <HAICursor
-        x={cursorX}
-        y={cursorY}
-        mode="agent"
-        state={haiState}
-        surface="light"
-        progress={tick / 100}
-        agentLabel={cursorLabel}
-        clicking={tick >= 12 && tick <= 16}
-        visible={tick < 96}
-      />
-
-      {/* Left Notion Workspace Sidebar */}
-      <aside
-        className="hidden w-56 shrink-0 flex-col justify-between border-r md:flex"
-        style={{
-          padding: space[2],
-          backgroundColor: colors.surface.light.surface2,
-          borderColor: colors.surface.light.borderHairline,
-        }}
-      >
-        <div>
-          <div
-            className="mb-4 flex items-center gap-2 font-semibold"
-            style={{ fontSize: "13px" }}
-          >
-            <span
-              className="flex h-5 w-5 items-center justify-center rounded-sm font-bold"
-              style={{
-                backgroundColor: colors.surface.light.textPrimary,
-                color: colors.surface.light.surface1,
-                fontSize: "11px",
-              }}
-            >
-              N
-            </span>
-            <span>Research Workspace</span>
-          </div>
-
-          <div
-            className="mb-1.5 px-2 font-semibold uppercase tracking-wider"
-            style={{
-              fontSize: "10.5px",
-              color: colors.surface.light.textMuted,
-            }}
-          >
-            Philosophy 402
-          </div>
-
-          <div className="space-y-1" style={{ fontSize: "12.5px" }}>
-            <div
-              className="flex items-center gap-2 px-2 py-1.5"
-              style={{ color: colors.surface.light.textMuted }}
-            >
-              <FolderOpen size={14} />
-              <span>Course Syllabus</span>
-            </div>
-            <div
-              className="flex items-center gap-2 px-2 py-1.5"
-              style={{ color: colors.surface.light.textMuted }}
-            >
-              <BookOpen size={14} />
-              <span>Ch. 1–2 Synthesis</span>
-            </div>
-            <div
-              className="flex items-center gap-2 px-2 py-1.5 font-medium"
-              style={{
-                borderRadius: radius.chip,
-                backgroundColor: isNavigating
-                  ? colors.blue.fill
-                  : colors.surface.light.surface1,
-                color: colors.surface.light.textPrimary,
-                border: `1px solid ${colors.surface.light.borderHairline}`,
-              }}
-            >
-              <FileText size={14} weight="duotone" />
-              <span className="truncate">Ch. 3 Highlights</span>
-            </div>
-          </div>
+      {/* Window Bar */}
+      <div className="flex h-10 items-center justify-between border-b border-black/[0.06] bg-[#FAFAFA] px-3.5">
+        <div className="flex items-center gap-2 text-[11.5px] font-medium text-[#374151]">
+          <NotionAppIcon size={18} />
+          <span>Courses / Philosophy 301 / Ch. 3 Highlights</span>
         </div>
-
-        <div
-          style={{
-            borderRadius: radius.chip,
-            padding: "10px",
-            fontSize: "11px",
-            backgroundColor: colors.surface.light.surface1,
-            border: `1px solid ${colors.surface.light.borderHairline}`,
-            color: colors.surface.light.textMuted,
-          }}
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-md px-2 py-0.5 text-[11px] font-medium text-[#64748B] hover:bg-black/5"
         >
-          Extracting from{" "}
-          <strong style={{ color: colors.surface.light.textPrimary }}>
-            Chapter_3_Highlights.pdf
-          </strong>
+          Close
+        </button>
+      </div>
+
+      {/* Live Working Step */}
+      <div className="flex items-center justify-between border-b border-black/[0.06] bg-[#F4F8FF] px-4 py-2.5 text-[11px] text-[#0F2D66]">
+        <div className="flex items-center gap-2 font-medium">
+          <span className="h-2 w-2 rounded-full bg-[#3B82F6]" />
+          <span>{STEPS[step]}</span>
         </div>
-      </aside>
-
-      {/* Main Notion Document Page */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Top Breadcrumb Bar */}
-        <div
-          className="flex items-center justify-between border-b"
-          style={{
-            padding: `12px ${space[3]}`,
-            borderColor: colors.surface.light.borderHairline,
-            fontSize: "12px",
-          }}
-        >
-          <div
-            className="flex items-center gap-1.5"
-            style={{ color: colors.surface.light.textMuted }}
-          >
-            <span>Philosophy 402</span>
-            <span>/</span>
-            <span>Reading Notes</span>
-            <span>/</span>
-            <span
-              className="font-medium"
-              style={{ color: colors.surface.light.textPrimary }}
-            >
-              Chapter 3 — Highlighted Quotes
-            </span>
-          </div>
-
-          <span
-            className="inline-flex items-center gap-1 font-medium"
-            style={{
-              borderRadius: radius.pill,
-              padding: `2px ${space[1]}`,
-              fontSize: "11px",
-              backgroundColor:
-                completedCount === 3 ? colors.orange.fill : colors.blue.fill,
-              color:
-                completedCount === 3 ? colors.orange.deep : colors.blue.deep,
-            }}
-          >
-            {completedCount === 3
-              ? "3 quotes filed"
-              : `Filing ${Math.min(3, completedCount + 1)} of 3`}
+        {step >= 2 && (
+          <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[9.5px] font-semibold text-[#1E6A43] shadow-sm">
+            2 duplicates skipped automatically
           </span>
-        </div>
+        )}
+      </div>
 
-        {/* Document Content Canvas */}
-        <div
-          className="flex-1 overflow-y-auto"
-          style={{ padding: `${space[4]} ${space[5]}` }}
-        >
-          <div className="mx-auto max-w-160">
-            <h1
-              className="font-semibold tracking-tight"
-              style={{ fontSize: "24px", marginBottom: space[2] }}
-            >
-              Chapter 3 — Highlighted Quotes
-            </h1>
+      {/* Streaming Notion Page Body */}
+      <div className="space-y-2.5 p-5">
+        <h3 className="text-[17px] font-bold tracking-[-0.02em] text-[#111827]">
+          Ch. 3 Highlights
+        </h3>
 
-            {/* Notion Page Properties Table */}
-            <div
-              className="mb-6 grid grid-cols-[120px_1fr] gap-y-2 border-y py-3"
-              style={{
-                borderColor: colors.surface.light.borderHairline,
-                fontSize: "12.5px",
-              }}
-            >
-              <span style={{ color: colors.surface.light.textMuted }}>
-                Author
-              </span>
-              <span className="font-medium">Maurice Merleau-Ponty</span>
-
-              <span style={{ color: colors.surface.light.textMuted }}>
-                Source File
-              </span>
-              <div>
-                <ReferenceChip
-                  sourceType="document"
-                  label="Chapter_3_Highlights.pdf"
-                  surface="light"
-                />
-              </div>
-
-              <span style={{ color: colors.surface.light.textMuted }}>
-                Citations
-              </span>
-              <span className="font-medium">
-                {completedCount === 3
-                  ? "p. 114, p. 129, p. 142"
-                  : "Indexing page numbers..."}
-              </span>
-            </div>
-
-            {/* Quote Callout Blocks */}
-            <div className="space-y-3">
-              {QUOTES.slice(0, completedCount).map((q, idx) => (
-                <framerMotion.div
-                  key={q.page}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={motion.snap}
-                  style={{
-                    borderRadius: radius.card,
-                    padding: space[2],
-                    backgroundColor: colors.surface.light.surface2,
-                    border: `1px solid ${colors.surface.light.borderHairline}`,
-                  }}
-                >
-                  <div
-                    className="mb-1.5 flex items-center justify-between"
-                    style={{ fontSize: "11.5px" }}
-                  >
-                    <span
-                      className="inline-flex items-center gap-1.5 font-medium"
-                      style={{ color: colors.surface.light.textMuted }}
-                    >
-                      <Quotes size={13} weight="fill" />
-                      <span>
-                        Quote {idx + 1} · {q.section}
-                      </span>
-                    </span>
-                    <span
-                      className="inline-flex items-center gap-1 font-semibold"
-                      style={{
-                        borderRadius: radius.chip,
-                        padding: `2px ${space[1]}`,
-                        backgroundColor: colors.orange.fill,
-                        color: colors.orange.deep,
-                      }}
-                    >
-                      <Hash size={11} />
-                      <span>{q.page}</span>
-                    </span>
-                  </div>
-                  <p
-                    style={{
-                      fontSize: "13.5px",
-                      lineHeight: 1.55,
-                      color: colors.surface.light.textPrimary,
-                    }}
-                  >
-                    “{q.text}”
-                  </p>
-                </framerMotion.div>
-              ))}
-
-              {/* Actively Streaming Block with Live Caret */}
-              {!isNavigating && completedCount < 3 && (
-                <div
-                  style={{
-                    borderRadius: radius.card,
-                    padding: space[2],
-                    backgroundColor: colors.surface.light.surface1,
-                    border: `1.5px solid ${haiGradient(
-                      0.35 + completedCount * 0.25,
-                      "stroke",
-                      "light"
-                    )}`,
-                  }}
-                >
-                  <div
-                    className="mb-1.5 flex items-center justify-between"
-                    style={{ fontSize: "11.5px" }}
-                  >
-                    <span
-                      className="inline-flex items-center gap-1.5 font-medium"
-                      style={{ color: colors.blue.deep }}
-                    >
-                      <Quotes size={13} weight="fill" />
-                      <span>
-                        Quote {activeIdx + 1} · {QUOTES[activeIdx].section}
-                      </span>
-                    </span>
-                    <span
-                      className="font-semibold"
-                      style={{
-                        borderRadius: radius.chip,
-                        padding: `2px ${space[1]}`,
-                        backgroundColor: colors.blue.fill,
-                        color: colors.blue.deep,
-                      }}
-                    >
-                      {QUOTES[activeIdx].page}
-                    </span>
-                  </div>
-                  <p
-                    style={{
-                      fontSize: "13.5px",
-                      lineHeight: 1.55,
-                      color: colors.surface.light.textPrimary,
-                    }}
-                  >
-                    “{activeTypedText}
-                    <span
-                      className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse"
-                      style={{ backgroundColor: colors.blue.deep }}
-                    />
-                  </p>
+        <div className="space-y-2 pt-1">
+          {SECTIONS.map((sec, idx) => {
+            const visible = step >= 3 || idx === 0 && step >= 2;
+            return (
+              <motion.div
+                key={sec.title}
+                initial={{ opacity: 0.25, x: -6 }}
+                animate={{ opacity: visible ? 1 : 0.3, x: visible ? 0 : -6 }}
+                transition={{ duration: 0.32, delay: idx * 0.14 }}
+                className="rounded-lg border border-black/[0.07] bg-[#FBFBFB] px-3.5 py-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-semibold text-[#111827]">
+                    {sec.title}
+                  </span>
+                  <span className="text-[10px] text-[#6B7280]">{sec.meta}</span>
                 </div>
-              )}
-
-              {completedCount === 3 && (
-                <div
-                  className="flex items-center gap-2 pt-2 font-medium"
-                  style={{ fontSize: "12px", color: colors.orange.deep }}
-                >
-                  <CheckCircle size={15} weight="fill" />
-                  <span>All 3 highlights synced with page citations.</span>
-                </div>
-              )}
-            </div>
-          </div>
+                {visible && (
+                  <div className="mt-1.5 space-y-1">
+                    <div className="h-1.5 w-11/12 rounded bg-[#E5E7EB]" />
+                    <div className="h-1.5 w-3/4 rounded bg-[#E5E7EB]" />
+                  </div>
+                )}
+              </motion.div>
+            );
+          })}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

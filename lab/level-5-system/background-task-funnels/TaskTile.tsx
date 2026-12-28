@@ -1,331 +1,134 @@
 import React from "react";
-import { motion as framerMotion } from "framer-motion";
-import {
-  CheckCircle,
-  Warning,
-  ArrowUpRight,
-  Star,
-} from "@phosphor-icons/react";
-import {
-  colors,
-  haiGradient,
-  motion,
-  radius,
-  space,
-} from "../../../tokens";
-import { BookChoice, TaskRuntimeState } from "./types";
+import { motion } from "framer-motion";
+import { CalendarAppIcon, MailAppIcon, NotionAppIcon } from "./AppIcons";
+import type { MailChoice, TaskTileItem } from "./types";
 
-export interface TaskTileProps {
-  task: TaskRuntimeState;
+interface TaskTileProps {
+  item: TaskTileItem;
   isActivePreview: boolean;
-  bookChoice: BookChoice;
-  onInspectApp: () => void;
-  onSelectBook?: (choice: "85" | "110") => void;
+  mailChoice: MailChoice;
+  onSelectMailChoice: (choice: "85" | "110") => void;
+  onOpenPreview: () => void;
 }
 
 export const TaskTile: React.FC<TaskTileProps> = ({
-  task,
+  item,
   isActivePreview,
-  bookChoice,
-  onInspectApp,
-  onSelectBook,
+  mailChoice,
+  onSelectMailChoice,
+  onOpenPreview,
 }) => {
-  const isGenerating = task.haiState === "generating";
-  const isListening = task.haiState === "listening";
-  const isSelecting = task.haiState === "selecting";
-  const isOutput = task.haiState === "output";
-  const isPausedChoice = Boolean(task.needsUserChoice && !bookChoice);
+  const isMailNeedsChoice = item.id === "mail" && item.status === "needs_choice";
+  const hoverBorder = isMailNeedsChoice
+    ? "rgba(186, 117, 23, 0.4)"
+    : "rgba(47, 95, 196, 0.28)";
 
-  const borderColor = isActivePreview
-    ? haiGradient(isOutput ? 1 : 0.45, "stroke", "light")
-    : isPausedChoice
-    ? colors.orange.stroke
-    : colors.surface.light.borderHairline;
+  const renderIcon = () => {
+    if (item.id === "calendar") return <CalendarAppIcon size={20} />;
+    if (item.id === "notion") return <NotionAppIcon size={20} />;
+    return <MailAppIcon size={20} needsChoice={isMailNeedsChoice} />;
+  };
 
-  const badgeColor = isOutput
-    ? colors.orange.deep
-    : isPausedChoice
-    ? colors.orange.deep
-    : colors.blue.deep;
-
-  const badgeBg = isOutput
-    ? colors.orange.fill
-    : isPausedChoice
-    ? colors.orange.fill
-    : colors.blue.fill;
+  const renderPill = () => {
+    if (item.status === "done") {
+      return (
+        <span className="rounded-full bg-[#EAF4EE] px-2 py-0.5 text-[10px] font-semibold text-[#1E6A43]">
+          Done
+        </span>
+      );
+    }
+    if (item.status === "working") {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-semibold text-[#2452A8]">
+          <motion.span
+            className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]"
+            animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }}
+            transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut" }}
+          />
+          {item.statusLabel}
+        </span>
+      );
+    }
+    return (
+      <span className="rounded-full bg-[#FDF3E3] px-2 py-0.5 text-[10px] font-semibold text-[#9A5F10]">
+        Needs choice
+      </span>
+    );
+  };
 
   return (
-    <framerMotion.div
-      layout
-      transition={motion.reorder}
-      data-hai-state={task.haiState}
-      onClick={onInspectApp}
+    <motion.div
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onInspectApp();
-        }
-      }}
-      className="group relative w-full cursor-pointer text-left transition-shadow"
-      style={{
-        borderRadius: radius.card,
-        padding: space[2],
-        backgroundColor: isActivePreview
-          ? colors.surface.light.surface1
-          : colors.surface.light.surface2,
-        border: `1.5px solid ${borderColor}`,
-        boxShadow: isActivePreview
-          ? "0 8px 24px rgba(0, 0, 0, 0.06)"
-          : "0 1px 2px rgba(0, 0, 0, 0.03)",
-      }}
+      onClick={onOpenPreview}
+      whileHover={{ borderColor: hoverBorder, y: -1 }}
+      transition={{ duration: 0.16, ease: "easeOut" }}
+      className={`group relative flex flex-col gap-2 rounded-xl border bg-white p-3.5 text-left transition-shadow ${
+        isActivePreview
+          ? "border-[#2F5FC4]/40 shadow-[0_8px_22px_-10px_rgba(47,95,196,0.22)]"
+          : "border-[#E5E7EB] shadow-[0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.14)]"
+      }`}
     >
-      {/* Card Header */}
-      <div className="flex items-center justify-between" style={{ marginBottom: space[1] }}>
-        <div className="flex items-center gap-2">
-          <span
-            className="font-semibold uppercase tracking-wider"
-            style={{
-              fontSize: "11.5px",
-              color: colors.surface.light.textPrimary,
-            }}
-          >
-            {task.title}
-          </span>
+      {/* Subtle Open window ↗ pill fading in on hover */}
+      <span className="pointer-events-none absolute right-3 top-3 rounded-full border border-black/[0.08] bg-white/95 px-2 py-0.5 text-[9.5px] font-semibold text-[#2F5FC4] opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100">
+        Open window ↗
+      </span>
 
-          <span
-            className="inline-flex items-center gap-1 font-medium"
-            style={{
-              borderRadius: radius.pill,
-              padding: `2px ${space[1]}`,
-              fontSize: "10.5px",
-              backgroundColor: badgeBg,
-              color: badgeColor,
-            }}
-          >
-            {isPausedChoice
-              ? "needs-you"
-              : isOutput
-              ? "done"
-              : isGenerating
-              ? "working"
-              : isListening || isSelecting
-              ? "reading"
-              : "queued"}
+      {/* Header Row */}
+      <div className="flex items-center justify-between pr-0 transition-[padding] group-hover:pr-24">
+        <div className="flex items-center gap-2">
+          {renderIcon()}
+          <span className="text-[12.5px] font-semibold text-[#0F172A]">
+            {item.appName}
           </span>
         </div>
-
-        <span
-          className="inline-flex items-center gap-0.5 font-medium transition-opacity"
-          style={{
-            fontSize: "11px",
-            color: isActivePreview
-              ? colors.blue.deep
-              : colors.surface.light.textMuted,
-            opacity: isActivePreview ? 1 : 0.7,
-          }}
-        >
-          <span>{isActivePreview ? "Viewing live" : "Preview"}</span>
-          <ArrowUpRight size={12} weight="bold" />
-        </span>
+        <div className="group-hover:opacity-0 transition-opacity duration-150">
+          {renderPill()}
+        </div>
       </div>
 
-      {/* Determinate HAI Progress Bar (Section 4: no spinners) */}
-      {(isGenerating || isListening || isSelecting) && !isPausedChoice && (
-        <div
-          className="w-full overflow-hidden"
-          style={{
-            height: "3px",
-            borderRadius: radius.pill,
-            backgroundColor: colors.blue.fill,
-            marginBottom: space[1],
-          }}
-        >
-          <framerMotion.div
-            className="h-full"
-            initial={{ width: "8%" }}
-            animate={{ width: `${Math.max(12, Math.round(task.progress * 100))}%` }}
-            transition={motion.snap}
-            style={{
-              backgroundColor: haiGradient(task.progress, "deep", "light"),
-            }}
-          />
-        </div>
-      )}
+      {/* 1-sentence short preview */}
+      <p className="text-[11.5px] leading-relaxed text-[#475569]">
+        {item.preview}
+      </p>
 
-      {/* Primary Narrative Line */}
-      {!isPausedChoice && (
+      {/* Inline Decision Choices — always visible for Mail */}
+      {item.id === "mail" && (
         <div
-          className="flex items-start gap-2"
-          style={{
-            fontSize: "12.5px",
-            lineHeight: 1.45,
-            color: colors.surface.light.textPrimary,
-          }}
-        >
-          {isOutput ? (
-            <CheckCircle
-              size={15}
-              weight="fill"
-              className="mt-0.5 shrink-0"
-              style={{ color: colors.orange.deep }}
-            />
-          ) : (
-            <span
-              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-              style={{
-                backgroundColor: haiGradient(task.progress, "deep", "light"),
-              }}
-            />
-          )}
-          <span className={isOutput ? "font-medium" : "font-normal"}>
-            {task.headline}
-          </span>
-        </div>
-      )}
-
-      {/* Live Agent Thinking / Action Sub-steps */}
-      {!isOutput && !isPausedChoice && task.steps.length > 0 && (
-        <div
-          className="mt-2 flex flex-col gap-1 border-t pt-2"
-          style={{
-            borderColor: colors.surface.light.borderHairline,
-            fontSize: "11.5px",
-          }}
-        >
-          {task.steps.map((step) => (
-            <div
-              key={step.id}
-              className="flex items-center gap-1.5"
-              style={{
-                color: step.active
-                  ? colors.surface.light.textPrimary
-                  : colors.surface.light.textMuted,
-              }}
-            >
-              <span
-                className="inline-block h-1.5 w-1.5 rounded-full"
-                style={{
-                  backgroundColor: step.done
-                    ? colors.orange.deep
-                    : step.active
-                    ? colors.blue.deep
-                    : colors.blue.stroke,
-                  opacity: step.done || step.active ? 1 : 0.45,
-                }}
-              />
-              <span className={step.active ? "font-medium" : ""}>
-                {step.label}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Proactive Choice Gate (Mail Edition Comparison) */}
-      {isPausedChoice && onSelectBook && (
-        <div
-          className="mt-1 space-y-2.5"
+          className="mt-0.5 grid grid-cols-2 gap-2"
           onClick={(e) => e.stopPropagation()}
         >
-          <div
-            className="flex items-start gap-1.5 font-medium"
-            style={{
-              fontSize: "12.5px",
-              lineHeight: 1.4,
-              color: colors.surface.light.textPrimary,
-            }}
+          <button
+            type="button"
+            onClick={() => onSelectMailChoice("85")}
+            className={`flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors ${
+              mailChoice === "85"
+                ? "border-[#BA7517] bg-[#FDF3E3]/70"
+                : "border-[#E5E7EB] bg-[#F8FAFC] hover:bg-[#F1F5F9]"
+            }`}
           >
-            <Warning
-              size={15}
-              weight="fill"
-              className="mt-0.5 shrink-0"
-              style={{ color: colors.orange.deep }}
-            />
-            <span>Adelphi lists two copies. Which one should I hold?</span>
-          </div>
+            <span className="text-[11px] font-semibold text-[#0F172A]">
+              £85 · Reading Copy
+            </span>
+            <span className="text-[9.5px] text-[#64748B]">Torn diagram</span>
+          </button>
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => onSelectBook("85")}
-              className="flex flex-col items-start text-left transition-transform hover:scale-[1.01]"
-              style={{
-                borderRadius: radius.chip,
-                padding: "10px",
-                backgroundColor: colors.surface.light.surface1,
-                border: `1px solid ${colors.surface.light.borderHairline}`,
-              }}
-            >
-              <span
-                className="font-semibold"
-                style={{ fontSize: "12px", color: colors.surface.light.textPrimary }}
-              >
-                £85 · 1918
-              </span>
-              <span
-                className="mt-0.5 font-medium"
-                style={{ fontSize: "11.5px", color: colors.surface.light.textPrimary }}
-              >
-                Reading Copy
-              </span>
-              <span
-                className="mt-1.5"
-                style={{
-                  fontSize: "11px",
-                  lineHeight: 1.35,
-                  color: colors.surface.light.textMuted,
-                }}
-              >
-                Torn fold-out diagram
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSelectBook("110")}
-              className="flex flex-col items-start text-left transition-transform hover:scale-[1.01]"
-              style={{
-                borderRadius: radius.chip,
-                padding: "10px",
-                backgroundColor: colors.surface.light.surface1,
-                border: `1.5px solid ${colors.orange.stroke}`,
-              }}
-            >
-              <span
-                className="font-semibold"
-                style={{ fontSize: "12px", color: colors.surface.light.textPrimary }}
-              >
-                £110 · 1920
-              </span>
-              <span
-                className="mt-0.5 font-medium"
-                style={{ fontSize: "11.5px", color: colors.surface.light.textPrimary }}
-              >
-                Clean Plates
-              </span>
-              <span
-                className="mt-0.5 inline-flex items-center gap-1 font-medium"
-                style={{ fontSize: "10.5px", color: colors.orange.deep }}
-              >
-                <Star size={10} weight="fill" />
-                <span>(Recommended)</span>
-              </span>
-              <span
-                className="mt-1"
-                style={{
-                  fontSize: "11px",
-                  lineHeight: 1.35,
-                  color: colors.surface.light.textMuted,
-                }}
-              >
-                All diagrams complete & intact
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onSelectMailChoice("110")}
+            className={`flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors ${
+              mailChoice === "110"
+                ? "border-[#2F5FC4] bg-[#EBF3FF]"
+                : "border-[#2F5FC4]/45 bg-[#F5F9FF] hover:bg-[#EBF3FF]"
+            }`}
+          >
+            <span className="text-[11px] font-semibold text-[#0F2D66]">
+              £110 · Clean Plates ★
+            </span>
+            <span className="text-[9.5px] text-[#3B6FD4]">Recommended</span>
+          </button>
         </div>
       )}
-    </framerMotion.div>
+    </motion.div>
   );
 };
