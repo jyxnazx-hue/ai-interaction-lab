@@ -1,5 +1,84 @@
 import React from "react";
 
+/* Curved tray-arrow mark matching your Figma Task Funnel header & pill */
+export const FunnelArrowIcon: React.FC<{ size?: number; className?: string }> = ({
+  size = 15,
+  className = "",
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M10.5 4.2C6.8 4.2 5 6.8 5 10.2C5 13 6.6 15.1 9 15.8" />
+    <path d="M6.8 14.3L9.3 15.9L7.6 18" />
+  </svg>
+);
+
+export const MicSvgIcon: React.FC<{ size?: number; className?: string }> = ({
+  size = 15,
+  className = "",
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <rect x="7" y="2.8" width="6" height="9.2" rx="3" />
+    <path d="M4.5 9.8C4.5 12.8 7 15 10 15C13 15 15.5 12.8 15.5 9.8" />
+    <path d="M10 15V17.6" />
+  </svg>
+);
+
+export const ReplaySvgIcon: React.FC<{ size?: number }> = ({ size = 14 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M4 10a6 6 0 1 1 1.76 4.24" />
+    <path d="M4 6v4h4" />
+  </svg>
+);
+
+export const AnimatedWaveform: React.FC<{
+  active?: boolean;
+  bars?: number;
+  className?: string;
+}> = ({ active = true, bars = 5, className = "" }) => (
+  <div className={`inline-flex items-center gap-[3px] ${className}`}>
+    {Array.from({ length: bars }).map((_, i) => (
+      <span
+        key={i}
+        className={`w-[2px] rounded-full bg-current ${
+          active ? "funnel-wave-bar" : "h-[4px]"
+        }`}
+        style={{
+          animationDelay: `${i * 0.12}s`,
+          height: active ? undefined : 4,
+        }}
+      />
+    ))}
+  </div>
+);
+
 export const CalendarAppIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <rect x="2" y="3" width="20" height="19" rx="5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.2" />
@@ -13,7 +92,7 @@ export const CalendarAppIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
       fill="#1E293B"
       fontSize="9.5"
       fontWeight="700"
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily="Roboto Flex, Inter, system-ui, sans-serif"
     >
       16
     </text>
@@ -49,7 +128,7 @@ export const MailAppIcon: React.FC<{ size?: number; needsChoice?: boolean }> = (
     </svg>
     {needsChoice && (
       <span
-        className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#BA7517]"
+        className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-[1.5px] border-white bg-[#D97706]"
         aria-label="Needs choice"
       />
     )}
